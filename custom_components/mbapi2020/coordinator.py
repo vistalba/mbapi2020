@@ -11,14 +11,14 @@ from awesomeversion import AwesomeVersion
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import __version__ as HAVERSION
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import async_get_platforms
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .car import Car
 from .client import Client
 from .const import CONF_REGION, DOMAIN, MERCEDESME_COMPONENTS, UPDATE_INTERVAL, VERIFY_SSL
-from .errors import MbapiError
 from .helper import LogHelper as loghelper
 
 LOGGER = logging.getLogger(__name__)
@@ -66,8 +66,11 @@ class MBAPI2020DataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             try:
                 for vin in self.client.cars:
                     await self.client.update_poll_states(vin)
+            except ConfigEntryAuthFailed:
+                # Unchanged, so the base class starts the reauth flow
+                raise
             except Exception as err:
-                raise MbapiError from err
+                raise UpdateFailed(f"Error updating the car data: {err}") from err
 
             await self._async_update_charging_transactions()
 

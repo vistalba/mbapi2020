@@ -15,7 +15,7 @@ from aiohttp import ClientSession, WSMsgType, WSServerHandshakeError, client_exc
 from custom_components.mbapi2020.app_version import AppVersionManager
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
@@ -536,6 +536,16 @@ class Websocket:
                 self.connection_state = STATE_RECONNECTING
                 await asyncio.sleep(retry_in)
                 retry_in = 10 * self.ws_connect_retry_counter * self.ws_connect_retry_counter
+            except ConfigEntryAuthFailed as error:
+                self._LOGGER.error("Authentication failed: %s, retry in %s seconds...", error, retry_in)
+                # Does nothing while a reauth flow of this entry is already open. A
+                # finished reauth reloads the entry, which replaces this instance.
+                if self.oauth._config_entry:
+                    self.oauth._config_entry.async_start_reauth(self._hass)
+                self.connection_state = STATE_RECONNECTING
+                await asyncio.sleep(retry_in)
+                retry_in = retry_in * 2 if retry_in < 120 else 120
+                self.ws_connect_retry_counter += 1
             except Exception as error:  # noqa: BLE001 - the reconnect backoff catch-all; every error type
                 # must reach the sleep and retry, not escape the loop
                 self._LOGGER.error("Other error: %s (%s)", error, type(error).__name__)
