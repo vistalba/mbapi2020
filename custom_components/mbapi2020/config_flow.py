@@ -44,6 +44,7 @@ from .errors import (
     MbapiError,
     MBAuth2FAError,
     MBAuthError,
+    MBAuthTemporaryError,
     MBInvalidUsernameError,
     MBLegalTermsError,
     MBRateLimitedError,
@@ -113,12 +114,15 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             user_input[CONF_REGION] = self._region
+            user_input[CONF_USERNAME] = user_input[CONF_USERNAME].strip()
+
+            if self._reauth_mode and not self._is_reauth_account(user_input[CONF_USERNAME]):
+                return self.async_show_form(step_id="credentials", data_schema=schema, errors={"base": "wrong_account"})
+
             await self.async_set_unique_id(f"{user_input[CONF_USERNAME]}-{user_input[CONF_REGION]}")
 
             if not self._reauth_mode:
                 self._abort_if_unique_id_configured()
-
-            user_input[CONF_USERNAME] = user_input[CONF_USERNAME].strip()
 
             if is_china:
                 # The BFF only sends the PIN when the request carries a YiDun
@@ -138,6 +142,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             client = Client(self.hass, session, None, region=user_input[CONF_REGION])
             try:
                 token_info = await client.oauth.async_login_new(user_input[CONF_USERNAME], user_input[CONF_PASSWORD])
+            except MBAuthTemporaryError as error:
+                LOGGER.error("Login error - can't connect: %s", error)
+                return self.async_show_form(
+                    step_id="credentials", data_schema=schema, errors={"base": "cannot_connect"}
+                )
             except (MBAuthError, MbapiError) as error:
                 LOGGER.error("Login error: %s", error)
                 return self.async_show_form(step_id="credentials", data_schema=schema, errors={"base": "invalid_auth"})
@@ -172,6 +181,15 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if self._data and self._data.get(CONF_USERNAME):
                 schema = self.add_suggested_values_to_schema(schema, {CONF_USERNAME: self._data[CONF_USERNAME]})
         return self.async_show_form(step_id="credentials", data_schema=schema, errors=errors)
+
+    def _is_reauth_account(self, username: str) -> bool:
+        """Return whether the username is the one of the config entry being reauthenticated.
+
+        Compared by name and not by unique id: the unique id of an older entry
+        can contain the spaces the user typed around the name.
+        """
+        stored: str | None = self._reauth_entry.data.get(CONF_USERNAME)
+        return not stored or stored.strip().casefold() == username.casefold()
 
     def _ha_base_url(self) -> str | None:
         """Return the base URL the browser uses to reach this instance.

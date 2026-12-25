@@ -187,8 +187,11 @@ class Oauth:
             self.code_verifier = None
             self.code_challenge = None
 
-        except (MBAuth2FAError, MBLegalTermsError):
+        except (MBAuth2FAError, MBLegalTermsError, MBAuthTemporaryError):
             raise
+        except (aiohttp.ClientError, TimeoutError) as e:
+            # Says nothing about the credentials, so it must not become an MBAuthError
+            raise MBAuthTemporaryError(f"Can't reach the login server: {type(e).__name__} {e}") from e
         except Exception as e:
             _LOGGER.error("OAuth2 login failed: %s", e)
             raise MBAuthError(f"Login failed: {e}") from e
