@@ -1130,6 +1130,12 @@
       },
       "btn_windows_ventilate": {
         "name": "Ventilate windows"
+      },
+      "btn_hv_battery_conditioning_start": {
+        "name": "Battery preconditioning start"
+      },
+      "btn_hv_battery_conditioning_stop": {
+        "name": "Battery preconditioning stop"
       }
     }
   },

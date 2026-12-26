@@ -1077,6 +1077,12 @@
       },
       "btn_sigpos_start_now": {
         "name": "Signallicht blinken"
+      },
+      "btn_hv_battery_conditioning_start": {
+        "name": "Batterie-Vorkonditionierung starten"
+      },
+      "btn_hv_battery_conditioning_stop": {
+        "name": "Batterie-Vorkonditionierung stoppen"
       }
     }
   },

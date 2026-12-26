@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
 from custom_components.mbapi2020.binary_sensor import _create_binary_sensor_if_eligible
-from custom_components.mbapi2020.const import SENSORS, BinarySensors
+from custom_components.mbapi2020.button import MercedesMEButton, async_setup_entry
+from custom_components.mbapi2020.const import BUTTONS, DOMAIN, SENSORS, BinarySensors
 from custom_components.mbapi2020.proto import vehicle_events_pb2
 from custom_components.mbapi2020.sensor import _create_sensor_if_eligible
 from homeassistant.const import STATE_UNKNOWN, UnitOfLength
@@ -187,3 +190,26 @@ def test_warning_level_is_an_attribute() -> None:
     sensor = make_binary_sensor("hvbatterythermalwarning", coordinator)
 
     assert sensor.extra_state_attributes["hvBatteryThermalPropagationEvent"] == 2
+
+
+@pytest.mark.parametrize("action", ["start", "stop"])
+def test_battery_conditioning_button(action: str) -> None:
+    """The button sends the command to its car, and only a car that accepts it gets the button."""
+    key = f"btn_hv_battery_conditioning_{action}"
+    command = AsyncMock()
+    coordinator = make_coordinator()
+    setattr(coordinator.client, f"hv_battery_{action}_conditioning", command)
+    button = MercedesMEButton(key, BUTTONS[key], SYNTH_VIN, coordinator)
+
+    asyncio.run(button.async_press())
+
+    command.assert_awaited_once_with(SYNTH_VIN)
+
+    car = coordinator.client.cars[SYNTH_VIN]
+    entry = SimpleNamespace(entry_id="entry", options={})
+    hass = SimpleNamespace(data={DOMAIN: {"entry": coordinator}})
+    for available in (True, False):
+        car.features = {f"HVBATTERY_{action.upper()}_CONDITIONING": available}
+        entities: list = []
+        asyncio.run(async_setup_entry(hass, entry, lambda new, _, entities=entities: entities.extend(new)))
+        assert (key in [entity._internal_name for entity in entities]) is available

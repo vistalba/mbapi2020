@@ -154,6 +154,8 @@ Depends on your own car or purchased Mercedes-Benz licenses.
 - Sound horn
 - Preclimate start
 - Preclimate stop
+- Battery preconditioning start (only if the car accepts the command)
+- Battery preconditioning stop (only if the car accepts the command)
 
 ### Device Tracker
 
