@@ -766,6 +766,38 @@ BinarySensors = {
 }
 
 BUTTONS = {
+    "btn_hv_battery_conditioning_start": [
+        "Battery preconditioning start",
+        None,  # Deprecated: DO NOT USE
+        None,
+        "hv_battery_start_conditioning",
+        None,
+        "HVBATTERY_START_CONDITIONING",
+        None,
+        "mdi:battery-charging",
+        None,
+        False,
+        None,
+        None,
+        None,
+        None,
+    ],
+    "btn_hv_battery_conditioning_stop": [
+        "Battery preconditioning stop",
+        None,  # Deprecated: DO NOT USE
+        None,
+        "hv_battery_stop_conditioning",
+        None,
+        "HVBATTERY_STOP_CONDITIONING",
+        None,
+        "mdi:battery-off",
+        None,
+        False,
+        None,
+        None,
+        None,
+        None,
+    ],
     "btn_preheat_start_now": [
         "Preclimate start",
         None,  # Deprecated: DO NOT USE
