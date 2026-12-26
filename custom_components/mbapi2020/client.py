@@ -1000,7 +1000,8 @@ class Client:
         if len(values) == 0:
             return None
 
-        value = ", ".join(item.replace("CHARGING_POWER_RESTRICTION_", "") for item in values)
+        # A reason that is not in the message definition arrives as a number
+        value = ", ".join(str(item).replace("CHARGING_POWER_RESTRICTION_", "") for item in values)
 
         return CarAttribute(
             value=value,
