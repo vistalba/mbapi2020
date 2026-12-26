@@ -1131,7 +1131,9 @@
         "name": "Ladekabelverriegelung",
         "state": {
           "locked": "Verriegelt",
-          "unlocked": "Entriegelt"
+          "unlocked": "Entriegelt",
+          "state_not_clear": "Zustand unklar",
+          "state_not_available": "Zustand nicht verfügbar"
         }
       },
       "smartcharginglocation": {

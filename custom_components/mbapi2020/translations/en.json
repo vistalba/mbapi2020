@@ -1279,7 +1279,9 @@
         "name": "Charge Inlet Lock",
         "state": {
           "locked": "Locked",
-          "unlocked": "Unlocked"
+          "unlocked": "Unlocked",
+          "state_not_clear": "State not clear",
+          "state_not_available": "State not available"
         }
       },
       "endofchargetime": {

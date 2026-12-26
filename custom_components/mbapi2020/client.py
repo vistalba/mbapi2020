@@ -942,9 +942,9 @@ class Client:
         elif value == "CHARGE_INLETS_LOCK_STATE_LOCKED":
             value = "locked"
         elif value == "CHARGE_INLETS_LOCK_STATE_LOCK_STATE_NOT_CLEAR":
-            value = "state not clear"
+            value = "state_not_clear"
         elif value == "CHARGE_INLETS_LOCK_STATE_NOT_AVAILABLE":
-            value = "state not available"
+            value = "state_not_available"
         elif value == "CHARGE_INLETS_LOCK_STATE_UNKNOWN":
             value = STATE_UNKNOWN
         else:
