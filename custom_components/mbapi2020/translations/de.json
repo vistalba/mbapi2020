@@ -1095,6 +1095,8 @@
         "name": "Ladekabel",
         "state": {
           "plugged": "Eingesteckt",
+          "vehicle_plugged": "Am Fahrzeug eingesteckt",
+          "vehicle_not_plugged": "Nicht eingesteckt",
           "defect": "Defekt"
         }
       },
