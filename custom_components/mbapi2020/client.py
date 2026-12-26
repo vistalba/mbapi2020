@@ -899,9 +899,9 @@ class Client:
         if value == "CHARGE_INLETS_COUPLER_STATE_PLUGGED":
             value = "plugged"
         elif value == "CHARGE_INLETS_COUPLER_STATE_VEHICLE_PLUGGED":
-            value = "vehicle plugged"
+            value = "vehicle_plugged"
         elif value == "CHARGE_INLETS_COUPLER_STATE_VEHICLE_NOT_PLUGGED":
-            value = "vehicle not plugged"
+            value = "vehicle_not_plugged"
         elif value == "CHARGE_INLETS_COUPLER_STATE_DEFECT":
             value = "defect"
         elif value == "CHARGE_INLETS_COUPLER_STATE_UNKNOWN":
