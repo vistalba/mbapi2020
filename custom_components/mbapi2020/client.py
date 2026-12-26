@@ -1000,7 +1000,8 @@ class Client:
         if len(values) == 0:
             return None
 
-        value = ", ".join(item.replace("CHARGING_POWER_RESTRICTION_", "") for item in values)
+        # A reason that is not in the message definition arrives as a number
+        value = ", ".join(str(item).replace("CHARGING_POWER_RESTRICTION_", "") for item in values)
 
         return CarAttribute(
             value=value,
@@ -1022,7 +1023,8 @@ class Client:
 
         value = curr.get("value")
         if isinstance(value, dict):
-            state = value.get("charging") or value.get("discharging") or "INACTIVE"
+            # A state that is not in the message definition arrives as a number
+            state = str(value.get("charging") or value.get("discharging") or "INACTIVE")
             value = state.removeprefix("DISCHARGING_").removeprefix("CHARGING_").lower()
 
         return CarAttribute(
@@ -1746,7 +1748,8 @@ class Client:
             # The zone arrives either as the legacy camelCase string ("frontRight")
             # or as the VSU Zone enum ("FRONT_RIGHT"). FRONT_LEFT is the enum default
             # (0) and is omitted by MessageToJson, so a missing zone means front left.
-            point_zone = point.get("zone") or "FRONT_LEFT"
+            # A zone that is not in the message definition arrives as a number.
+            point_zone = str(point.get("zone") or "FRONT_LEFT")
             if point_zone.replace("_", "").lower() != curr_zone.lower():
                 continue
 
