@@ -24,10 +24,13 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util.hass_dict import HassKey
 
 from .const import DOMAIN, LOGGER
-from .proto_diag import KNOWN_UNDEFINED_FIELDS, iter_wire_fields, unknown_wire_fields
+from .proto_diag import iter_wire_fields, unknown_wire_fields
 
 if TYPE_CHECKING:
     from .client import Client
+
+# TEST BUILD ONLY: report the known undefined fields 278-281 too, so every car raises the message
+KNOWN_UNDEFINED_FIELDS: dict[str, frozenset[int]] = {}
 
 UNKNOWN_DATA = "unknown_data"
 VEHICLE_PATH = "proto.PushMessage.vehicle_status_updates.vehicle_status_updates.value"
