@@ -445,7 +445,7 @@ A recording lets the maintainers replay what your car did, without access to it.
 | | In the recording |
 | --- | --- |
 | Never | VIN, license plate, location, names, texts, PIN, times, schedules, fields this integration does not know |
-| Rounded up | mileage to 10,000 km, days to the next service to 100, distances, ranges, speed, durations and charging power to 10, consumption and interior temperature to 5 |
+| Rounded up | mileage to 10,000 km, days to the next service to 100, distance and driving time since the reset to 1,000, other distances, ranges, speed, durations and charging power to 10, consumption and interior temperature to 5 |
 | As it is | model, generation and software of the car, the equipment that decides which entities you get, the order of the states: doors, windows, locks, ignition, charge level, tire pressure, warnings |
 
 An issue shows your GitHub name and when it was created. Whoever reads it knows that you have such a car.
