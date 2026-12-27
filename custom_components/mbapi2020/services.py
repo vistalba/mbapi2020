@@ -36,6 +36,8 @@ from .const import (
     SERVICE_PREHEAT_START_SCHEMA,
     SERVICE_PREHEAT_STOP,
     SERVICE_PREHEAT_STOP_DEPARTURE_TIME,
+    SERVICE_RECORDING_START,
+    SERVICE_RECORDING_STOP,
     SERVICE_SEND_ROUTE,
     SERVICE_SEND_ROUTE_SCHEMA,
     SERVICE_SIGPOS_START,
@@ -57,6 +59,7 @@ from .const import (
     SERVICE_WINDOWS_OPEN,
     SERVICE_WINDOWS_VENTILATE,
 )
+from .recording import async_get_recorder
 
 
 def resolve_config_entry_id(domain, vin: str):
@@ -294,6 +297,26 @@ def setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             call.data.get(CONF_VIN), call.data.get("max_soc"), call.data.get("charge_program")
         )
 
+    def _client_of(vin: str):
+        """Return the client of a car. A recording needs no connection, so the pull mode is fine."""
+        for coordinator in domain.values():
+            client = getattr(coordinator, "client", None)
+            if client and vin in client.cars:
+                return client
+        raise ServiceValidationError(
+            "Given VIN/FIN is not managed by any coordinator or excluded in the integration options."
+        )
+
+    async def recording_start(call) -> None:
+        vin = call.data.get(CONF_VIN)
+        async_get_recorder(hass).start(_client_of(vin), vin)
+
+    async def recording_stop(call) -> None:
+        vin = call.data.get(CONF_VIN)
+        _client_of(vin)
+        if not async_get_recorder(hass).stop(vin):
+            raise ServiceValidationError("There is no running recording for this car.")
+
     async def download_images(call) -> None:
         await domain[_get_config_entryid(call.data.get(CONF_VIN))].client.download_images(call.data.get(CONF_VIN))
 
@@ -352,6 +375,8 @@ def setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             preheat_stop_departure_time,
             SERVICE_VIN_SCHEMA,
         ),
+        (SERVICE_RECORDING_START, recording_start, SERVICE_VIN_SCHEMA),
+        (SERVICE_RECORDING_STOP, recording_stop, SERVICE_VIN_SCHEMA),
         (SERVICE_SEND_ROUTE, send_route_to_car, SERVICE_SEND_ROUTE_SCHEMA),
         (SERVICE_SIGPOS_START, sigpos_start, SERVICE_SIGPOS_START_SCHEMA),
         (SERVICE_SUNROOF_OPEN, sunroof_open, SERVICE_VIN_PIN_SCHEMA),
@@ -393,6 +418,8 @@ def remove_services(hass: HomeAssistant) -> None:
     hass.services.async_remove(DOMAIN, SERVICE_PREHEAT_START_DEPARTURE_TIME)
     hass.services.async_remove(DOMAIN, SERVICE_PREHEAT_STOP)
     hass.services.async_remove(DOMAIN, SERVICE_PREHEAT_STOP_DEPARTURE_TIME)
+    hass.services.async_remove(DOMAIN, SERVICE_RECORDING_START)
+    hass.services.async_remove(DOMAIN, SERVICE_RECORDING_STOP)
     hass.services.async_remove(DOMAIN, SERVICE_SEND_ROUTE)
     hass.services.async_remove(DOMAIN, SERVICE_SIGPOS_START)
     hass.services.async_remove(DOMAIN, SERVICE_SUNROOF_OPEN)

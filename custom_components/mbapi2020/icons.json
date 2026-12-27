@@ -28,7 +28,9 @@
     "windows_move": "mdi:car-door",
     "windows_ventilate": "mdi:window-open",
     "send_route": "mdi:routes",
-    "temperature_configure": "mdi:temperature-check"
+    "temperature_configure": "mdi:temperature-check",
+    "recording_start": "mdi:record-rec",
+    "recording_stop": "mdi:stop-circle-outline"
   },
   "entity": {
     "sensor": {

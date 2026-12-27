@@ -962,3 +962,21 @@ week_profile_configure:
             - "recurring"
             - "non_recurring"
             - "non_recurring_auto_delete"
+recording_start:
+  description: "Record what a car reports, for example a drive or a charge. VIN, location, names and times of day are never recorded. The recording is kept in memory until the next restart, ends after 24 hours at the latest and is part of the diagnostics."
+  fields:
+    vin:
+      description: "vin of the car"
+      example: "Wxxxxxxxxxxxxxx"
+      required: True
+      selector:
+        text:
+recording_stop:
+  description: "End the recording of a car. Then download the diagnostics of the integration, they contain the recording."
+  fields:
+    vin:
+      description: "vin of the car"
+      example: "Wxxxxxxxxxxxxxx"
+      required: True
+      selector:
+        text:

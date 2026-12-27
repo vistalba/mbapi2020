@@ -19,6 +19,23 @@ values, so the suite is self-contained and no real identifier is ever
 written to disk or to a test report. The synthetic VIN keeps the correct
 17-character shape so any length validation still exercises properly.
 
+## Recorded cars
+
+`tests/vehicles` holds recordings of cars, `test_vehicles.py` replays each one in a real Home
+Assistant and compares the states of all entities. A recording is made by the user with the actions
+`mbapi2020.recording_start` and `mbapi2020.recording_stop` and is part of the diagnostics. It holds no
+VIN, location, name or time of day, see `custom_components/mbapi2020/recording.py`.
+`example-electric` is fabricated.
+
+```bash
+python -m tests.replay add diagnostics.json glc400-eq-dc-charging   # add a car
+python -m tests.replay update                                       # after a wanted change
+```
+
+Look through a new recording before it is committed, and check its `expected.json` by hand once: a
+wrong state in it would be taken for a correct one. A recording stays valid when a newer one with
+another software of the car is added, there are still cars with the old one.
+
 ## Running
 
 ```bash

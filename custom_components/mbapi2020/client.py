@@ -72,6 +72,7 @@ from .errors import MbapiError, MBAuthError
 from .event_log import COMMANDS, CONNECTION, EventLog, async_get_event_log
 from .helper import LogHelper as loghelper
 from .oauth import Oauth
+from .recording import async_record_command, async_record_message
 from .repairs import assigned_vins, async_manage_vehicle_unassigned_issues
 from .vsu_helper import normalize_vsu_car
 from .webapi import WebApi
@@ -372,6 +373,9 @@ class Client:
         if self.websocket and self.websocket.ws_connect_retry_counter > 0:
             self.websocket.ws_connect_retry_counter = 0
             self.websocket.ws_connect_retry_counter_reseted = True
+
+        if msg_type in ("vehicle_status_updates", "apptwin_command_status_updates_by_vin"):
+            async_record_message(self, data)
 
         if msg_type == "vepUpdate":  # VEPUpdate
             LOGGER.debug("vepUpdate")
@@ -3546,6 +3550,7 @@ class Client:
             self.event_log.add(COMMANDS, "not sent", **details, error=type(err).__name__)
             raise
         self.event_log.add(COMMANDS, "sent", **details)
+        async_record_command(self, request)
 
     def _schedule_capabilities_refresh(self, vin: str) -> None:
         """Fetch the command capabilities of a car again, once per burst of pushes."""

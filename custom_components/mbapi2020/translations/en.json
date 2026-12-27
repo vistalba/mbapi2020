@@ -682,6 +682,26 @@
           "description": "Whether the entry repeats. Derived from the weekdays when left empty. Most cars accept 'No selection' only."
         }
       }
+    },
+    "recording_start": {
+      "name": "Start a recording",
+      "description": "Record what a car reports, for example a drive or a charge. VIN, location, names and times of day are never recorded. The recording is kept in memory until the next restart, ends after 24 hours at the latest and is part of the diagnostics.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin of the car"
+        }
+      }
+    },
+    "recording_stop": {
+      "name": "Stop the recording",
+      "description": "End the recording of a car. Then download the diagnostics of the integration, they contain the recording.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin of the car"
+        }
+      }
     }
   },
   "entity": {

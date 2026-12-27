@@ -59,3 +59,23 @@ jobs:
         # nothing, and either would fail the build.
         if: ${{ hashFiles('tests/test_*.py') != '' }}
         run: pytest tests -q
+
+  minimum:
+    # The recorded cars also run with the oldest supported Home Assistant, see
+    # hacs.json. Only these: they start a real Home Assistant, the other tests
+    # look at single functions and partly at details of the current release.
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: "actions/checkout@v4"
+
+      - uses: "actions/setup-python@v5"
+        with:
+          python-version: "3.13"
+
+      - name: Install the minimum version of Home Assistant
+        run: |
+          python -m pip install --upgrade pip
+          pip install "homeassistant==$(jq -r .homeassistant hacs.json)" -r requirements.txt pytest==9.1.1
+
+      - name: Replay the recorded cars
+        run: pytest tests/test_vehicles.py -q
