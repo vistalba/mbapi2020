@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
@@ -311,11 +311,12 @@ def setup_services(hass: HomeAssistant) -> None:  # noqa: C901
         vin = call.data.get(CONF_VIN)
         async_get_recorder(hass).start(_client_of(vin), vin)
 
-    async def recording_stop(call) -> None:
+    async def recording_stop(call) -> ServiceResponse:
         vin = call.data.get(CONF_VIN)
         _client_of(vin)
-        if not async_get_recorder(hass).stop(vin):
-            raise ServiceValidationError("There is no running recording for this car.")
+        if (recording := async_get_recorder(hass).stop(vin)) is None:
+            raise ServiceValidationError("There is no recording of this car.")
+        return recording
 
     async def download_images(call) -> None:
         await domain[_get_config_entryid(call.data.get(CONF_VIN))].client.download_images(call.data.get(CONF_VIN))
@@ -376,7 +377,6 @@ def setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             SERVICE_VIN_SCHEMA,
         ),
         (SERVICE_RECORDING_START, recording_start, SERVICE_VIN_SCHEMA),
-        (SERVICE_RECORDING_STOP, recording_stop, SERVICE_VIN_SCHEMA),
         (SERVICE_SEND_ROUTE, send_route_to_car, SERVICE_SEND_ROUTE_SCHEMA),
         (SERVICE_SIGPOS_START, sigpos_start, SERVICE_SIGPOS_START_SCHEMA),
         (SERVICE_SUNROOF_OPEN, sunroof_open, SERVICE_VIN_PIN_SCHEMA),
@@ -391,6 +391,14 @@ def setup_services(hass: HomeAssistant) -> None:  # noqa: C901
 
     for service_name, service_handler, schema in service_mapping:
         hass.services.async_register(DOMAIN, service_name, service_handler, schema=schema)
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_RECORDING_STOP,
+        recording_stop,
+        schema=SERVICE_VIN_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
 
 
 def remove_services(hass: HomeAssistant) -> None:

@@ -33,7 +33,7 @@ class _FakeServices:
         self.registered: set[str] = set()
         self.removed: set[str] = set()
 
-    def async_register(self, domain: str, service: str, handler, schema=None) -> None:
+    def async_register(self, domain: str, service: str, handler, schema=None, supports_response=None) -> None:
         assert domain == DOMAIN
         self.registered.add(service)
 

@@ -709,7 +709,7 @@
     },
     "recording_start": {
       "name": "Start a recording",
-      "description": "Record what a car reports, for example a drive or a charge. VIN, location, names and times of day are never recorded. The recording is kept in memory until the next restart, ends after 24 hours at the latest and is part of the diagnostics.",
+      "description": "Record what a car reports, for example a drive or a charge. The recording holds no VIN, location, name or time, mileage and distances are rounded. It is kept in memory until the next restart and ends after 24 hours at the latest.",
       "fields": {
         "vin": {
           "name": "Vin",
@@ -719,7 +719,7 @@
     },
     "recording_stop": {
       "name": "Stop the recording",
-      "description": "End the recording of a car. Then download the diagnostics of the integration, they contain the recording.",
+      "description": "End the recording of a car and show it. Copy the answer into a text file.",
       "fields": {
         "vin": {
           "name": "Vin",

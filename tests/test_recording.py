@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import json
+from pathlib import Path
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -12,7 +14,6 @@ from custom_components.mbapi2020 import recording as recording_module
 from custom_components.mbapi2020.const import DOMAIN
 from custom_components.mbapi2020.proto import client_pb2, vehicle_events_pb2
 from custom_components.mbapi2020.recording import (
-    START,
     VehicleRecorder,
     async_get_recorder,
     async_record_command,
@@ -42,10 +43,12 @@ def make_car_client(**kwargs):
     client = make_client(**kwargs)
     client.cars[SYNTH_VIN] = SimpleNamespace(
         baumuster_description="GLC 400",
-        vehicle_information={"baumuster": "540632", "vin": SYNTH_VIN},
-        features={"dcCharging": True, "name": SECRET},
+        vehicle_information={"headUnitType": "GEN20XI3", "baumuster": "540632", "vin": SYNTH_VIN},
+        features={"dcCharging": True, "variableOpenableWindow": True, "auxHeat": False, "name": SECRET},
         capabilities={
             "commands": [
+                {"commandName": "SUNROOF_OPEN", "isAvailable": True},
+                {"commandName": "WINDOWS_OPEN", "isAvailable": False, "reasons": ["NOT_SUPPORTED_BY_VEHICLE"]},
                 {
                     "commandName": "BATTERY_MAX_SOC_CONFIGURE",
                     "isAvailable": True,
@@ -55,7 +58,7 @@ def make_car_client(**kwargs):
                     "parameters": [
                         {"parameterName": "MAX_SOC", "minValue": 50, "maxValue": 100, "steps": 10, "allowedEnums": None}
                     ],
-                }
+                },
             ]
         },
     )
@@ -103,20 +106,19 @@ def test_only_changes_are_recorded(clock: SimpleNamespace) -> None:
     clock.now += timedelta(seconds=30)
     recorder.message(client, status(full=True, soc=42, odo=1000))
     recorder.message(client, status(full=True, soc=42))
-    assert recorder.stop(SYNTH_VIN)
+    recorder._recordings[SYNTH_VIN].stop("user")
     recorder.message(client, status(soc=43))
 
-    (recording,) = recorder.recordings([SYNTH_VIN])
+    recording = recorder.stop(SYNTH_VIN)
     first, *others = recording["steps"]
     assert first["full"] and {name: values["value"] for name, values in first["changes"].items()} == {
         "soc": "41",
-        "odo": "1000",
+        "odo": "10000",
     }
     assert [
-        (step["t"], {name: values["value"] for name, values in step["changes"].items()}, step.get("removed"))
-        for step in others
-    ] == [(30, {"soc": "42"}, None), (60, {}, ["odo"])]
-    assert (recording["duration"], recording["stopped"], recording["recorded"]) == (60, "user", "2026-12")
+        ({name: values["value"] for name, values in step["changes"].items()}, step.get("removed")) for step in others
+    ] == [({"soc": "42"}, None), ({}, ["odo"])]
+    assert (recording["stopped"], recording["recorded"]) == ("user", 2026)
 
 
 def test_no_text_gets_into_a_recording(clock: SimpleNamespace) -> None:
@@ -136,32 +138,101 @@ def test_no_text_gets_into_a_recording(clock: SimpleNamespace) -> None:
 
     recorder.message(client, message)
     recorder.start(client, SYNTH_VIN)
-    (recording,) = recorder.recordings([SYNTH_VIN])
+    recording = recorder.stop(SYNTH_VIN)
     text = json.dumps(recording)
 
-    for secret in (SECRET, SYNTH_VIN, "47.12", "8.65", "2026-12-26", "14:10", "CkdD2"):
+    for secret in (SECRET, SYNTH_VIN, "47.12", "8.65", "2026-", "14:10", str(int(NOW.timestamp()))[:6], "CkdD2"):
         assert secret not in text
     assert recording["steps"][0]["changes"]["soc"]["display_value"] == "41"
-    assert recording["vehicle"] == {"baumuster": "540632"}
-    assert recording["features"] == {"dcCharging": True}
-    assert recording["commands"][0]["reasons"] == ["NOT_SUPPORTED_BY_VEHICLE"]
-    assert recording["commands"][0]["parameters"][0]["maxValue"] == 100
+    assert '"timestamp"' not in text
 
 
-def test_times_are_moved(clock: SimpleNamespace) -> None:
-    """Every recording starts at the same moment, the distances stay."""
+def test_equipment_is_no_fingerprint(clock: SimpleNamespace) -> None:
+    """Only what decides which entities a car gets is recorded."""
     client, recorder = make_car_client(), VehicleRecorder()
-    message = status(full=True, soc=40, vtime=int(NOW.timestamp()) - 60, endofchargetime=870)
-    update = message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN]
-    update.charging_prediction_max_soc.value.predicted_end_time.seconds = int(NOW.timestamp()) + 3600
-    recorder.message(client, message)
     recorder.start(client, SYNTH_VIN)
+    recording = recorder.stop(SYNTH_VIN)
 
-    changes = recorder.recordings([SYNTH_VIN])[0]["steps"][0]["changes"]
-    assert changes["soc"]["metadata"]["timestamp"] == "2024-01-01T00:00:00Z"
-    assert changes["charging_prediction_max_soc"]["value"]["predicted_end_time"] == "2024-01-01T01:00:00Z"
-    assert changes["vtime"]["value"] == str(START - 60)
-    assert "endofchargetime" not in changes
+    assert recording["vehicle"] == {"headUnitType": "GEN20XI3"}
+    assert recording["features"] == {"variableOpenableWindow": True}
+    (command,) = recording["commands"]
+    assert command["commandName"] == "BATTERY_MAX_SOC_CONFIGURE"
+    assert command["parameters"][0]["maxValue"] == 100
+
+
+def test_all_used_capabilities_are_recorded() -> None:
+    """A capability an entity looks at is missing in the replay when it is not recorded."""
+    used: set[str] = set()
+    for path in Path(recording_module.__file__).parent.glob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        used.update(re.findall(r'features\.get\("(\w+)"', source))
+        for names in re.findall(r"check_capabilities\(\s*\[(.*?)\]", source, re.DOTALL):
+            used.update(re.findall(r'"(\w+)"', names))
+
+    assert used
+    assert used <= recording_module.USED_CAPABILITIES
+
+
+@pytest.mark.parametrize(
+    ("name", "values", "expected"),
+    [
+        ("odo", (323, 372, 9999, 10001), [10000, 20000]),
+        ("serviceintervaldays", (725, 724, 0, -12), [800, 0, -100]),
+        ("distance_start", (0, 0.4, 6.2, 9.9, 48.9), [0, 10, 50]),
+        ("average_speed_start", (35.2, 30.8), [40]),
+        ("rangeelectric", (266, 265, 261, 260), [270, 260]),
+        ("driven_time_start", (10, 11, 12), [10, 20]),
+        ("charging_power", (38.8, 111.4, 119.9), [40, 120]),
+        ("electricconsumptionstart", (22.5, 23.6), [25]),
+        ("soc", (48, 49), [48, 49]),
+        ("tirepressure_front_left", (290.0, 292.5), [290, 292.5]),
+    ],
+)
+def test_numbers_are_rounded(clock: SimpleNamespace, name: str, values: tuple, expected: list) -> None:
+    """A drive cannot be traced, and steps that say the same are left out."""
+    client, recorder = make_car_client(), VehicleRecorder()
+    recorder.start(client, SYNTH_VIN)
+    for value in values:
+        message = status(**{name: value})
+        attribute = getattr(message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN], name)
+        if hasattr(attribute, "display_value"):
+            attribute.display_value = str(value)
+        recorder.message(client, message)
+
+    attributes = [step["changes"][name] for step in recorder.stop(SYNTH_VIN)["steps"]]
+    # The value 0 is not part of the message
+    assert [float(attribute.get("value", 0)) for attribute in attributes] == expected
+    assert all(
+        float(attribute["display_value"]) == value
+        for attribute, value in zip(attributes, expected, strict=True)
+        if "display_value" in attribute
+    )
+
+
+def test_every_number_is_rounded_unless_listed(clock: SimpleNamespace) -> None:
+    """Also the numbers that are added to the message definition later."""
+    client, recorder = make_car_client(), VehicleRecorder()
+    recorder.start(client, SYNTH_VIN)
+    message = status()
+    update = message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN]
+    numbers = [
+        field.name
+        for field in update.DESCRIPTOR.fields
+        if field.message_type
+        and (value := field.message_type.fields_by_name.get("value"))
+        and value.cpp_type in recording_module._NUMBERS
+    ]
+    for name in numbers:
+        getattr(update, name).value = 1234
+    update.charging_prediction_max_soc.value.predicted_end_time.seconds = int(NOW.timestamp())
+    recorder.message(client, message)
+
+    (step,) = recorder.stop(SYNTH_VIN)["steps"]
+    assert len(numbers) > 70
+    exact = {name for name in numbers if name in step["changes"] and float(step["changes"][name]["value"]) == 1234}
+    assert exact <= recording_module.EXACT
+    prediction = step["changes"]["charging_prediction_max_soc"]["value"]
+    assert prediction["predicted_end_time"] == "2024-01-01T00:00:00Z"
 
 
 def test_command_without_pin_and_time(clock: SimpleNamespace) -> None:
@@ -186,7 +257,7 @@ def test_command_without_pin_and_time(clock: SimpleNamespace) -> None:
     error.code, error.message = "CMD_FAILED", SECRET
     async_record_message(client, answer)
 
-    steps = recorder.recordings([SYNTH_VIN])[0]["steps"]
+    steps = recorder.stop(SYNTH_VIN)["steps"]
     assert steps[0]["command"] == {"windows_move": {"front_left": {"value": 10}}}
     assert steps[1]["command"] == {"zev_preconditioning_start": {}}
     assert steps[2]["command_status"]["errors"] == ["CMD_FAILED"]
@@ -204,10 +275,10 @@ def test_recording_ends_at_the_limit(clock: SimpleNamespace, monkeypatch: pytest
         clock.now += timedelta(seconds=60)
         recorder.message(client, status(soc=soc))
 
-    (recording,) = recorder.recordings([SYNTH_VIN])
+    assert recorder.running(SYNTH_VIN) is None
+    recording = recorder.stop(SYNTH_VIN)
     assert recording["stopped"] == "limit"
     assert 0 < len(recording["steps"]) < 20
-    assert not recorder.stop(SYNTH_VIN)
 
 
 def test_excluded_car_is_not_kept(clock: SimpleNamespace) -> None:
@@ -234,19 +305,24 @@ def test_actions(clock: SimpleNamespace) -> None:
     hass = SimpleNamespace(
         data={DOMAIN: {"entry": SimpleNamespace(client=client)}},
         services=SimpleNamespace(
-            async_register=lambda domain, name, handler, schema=None: handlers.update({name: handler})
+            async_register=lambda domain, name, handler, schema=None, **_kwargs: handlers.update({name: handler})
         ),
     )
     setup_services(hass)
 
-    def call(name: str, vin: str = SYNTH_VIN) -> None:
-        with pytest.raises(StopIteration):
+    def call(name: str, vin: str = SYNTH_VIN):
+        with pytest.raises(StopIteration) as result:
             handlers[name](SimpleNamespace(data={"vin": vin})).send(None)
+        return result.value.value
 
+    with pytest.raises(ServiceValidationError):
+        call("recording_stop")
     call("recording_start")
     assert async_get_recorder(hass).running(SYNTH_VIN)
-    call("recording_stop")
+    recording = call("recording_stop")
+    assert recording["stopped"] == "user"
     assert not async_get_recorder(hass).running(SYNTH_VIN)
-    for name, vin in (("recording_stop", SYNTH_VIN), ("recording_start", "unknown")):
-        with pytest.raises(ServiceValidationError):
-            call(name, vin)
+    # The answer was closed too early
+    assert call("recording_stop") == recording
+    with pytest.raises(ServiceValidationError):
+        call("recording_start", "unknown")
