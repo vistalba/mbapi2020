@@ -32,6 +32,11 @@ python -m tests.replay add recording.txt glc400-eq-dc-charging   # add a car
 python -m tests.replay update                                       # after a wanted change
 ```
 
+Everything is anonymised while it is recorded. An attribute nobody has looked at yet is left out, its
+name is in the recording under `not_recorded`. To take it over, add it to a list in
+`custom_components/mbapi2020/recording_attributes.py`. A test fails while an attribute of the message
+definition is in no list.
+
 Look through a new recording before it is committed, and check its `expected.json` by hand once: a
 wrong state in it would be taken for a correct one. A recording stays valid when a newer one with
 another software of the car is added, there are still cars with the old one.

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.mbapi2020 import recording as recording_module
+from custom_components.mbapi2020 import recording as recording_module, recording_attributes as attributes_module
 from custom_components.mbapi2020.const import DOMAIN
 from custom_components.mbapi2020.proto import client_pb2, vehicle_events_pb2
 from custom_components.mbapi2020.recording import (
@@ -153,7 +153,7 @@ def test_equipment_is_no_fingerprint(clock: SimpleNamespace) -> None:
     recorder.start(client, SYNTH_VIN)
     recording = recorder.stop(SYNTH_VIN)
 
-    assert recording["vehicle"] == {"headUnitType": "GEN20XI3"}
+    assert recording["vehicle"] == {"headUnitType": "GEN20XI3", "baumuster": "540632"}
     assert recording["features"] == {"variableOpenableWindow": True}
     (command,) = recording["commands"]
     assert command["commandName"] == "BATTERY_MAX_SOC_CONFIGURE"
@@ -179,13 +179,14 @@ def test_all_used_capabilities_are_recorded() -> None:
         ("odo", (323, 372, 9999, 10001), [10000, 20000]),
         ("serviceintervaldays", (725, 724, 0, -12), [800, 0, -100]),
         ("distance_start", (0, 0.4, 6.2, 9.9, 48.9), [0, 10, 50]),
-        ("distance_reset", (301.5, 350.5), [1000]),
-        ("driven_time_reset", (411, 507), [1000]),
+        ("distance_reset", (301.5, 350.5), [400]),
+        ("driven_time_reset", (411, 507), [500, 600]),
         ("average_speed_start", (35.2, 30.8), [40]),
         ("rangeelectric", (266, 265, 261, 260), [270, 260]),
         ("driven_time_start", (10, 11, 12), [10, 20]),
-        ("charging_power", (38.8, 111.4, 119.9), [40, 120]),
+        ("charging_power", (38.8, 111.4), [38.8, 111.4]),
         ("electricconsumptionstart", (22.5, 23.6), [25]),
+        ("remote_start_temperature", (17.5, 18.0), [17.5, 18]),
         ("soc", (48, 49), [48, 49]),
         ("tirepressure_front_left", (290.0, 292.5), [290, 292.5]),
     ],
@@ -211,30 +212,83 @@ def test_numbers_are_rounded(clock: SimpleNamespace, name: str, values: tuple, e
     )
 
 
-def test_every_number_is_rounded_unless_listed(clock: SimpleNamespace) -> None:
-    """Also the numbers that are added to the message definition later."""
-    client, recorder = make_car_client(), VehicleRecorder()
-    recorder.start(client, SYNTH_VIN)
-    message = status()
-    update = message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN]
-    numbers = [
-        field.name
-        for field in update.DESCRIPTOR.fields
-        if field.message_type
-        and (value := field.message_type.fields_by_name.get("value"))
-        and value.cpp_type in recording_module._NUMBERS
-    ]
-    for name in numbers:
-        getattr(update, name).value = 1234
-    update.charging_prediction_max_soc.value.predicted_end_time.seconds = int(NOW.timestamp())
-    recorder.message(client, message)
+def _nested_names(message, prefix: str = "") -> set[str]:
+    """Return the names of all fields in a message."""
+    names = set()
+    for field in message.fields:
+        if field.message_type and not field.message_type.full_name.startswith("google."):
+            if field.name != "metadata":
+                names |= _nested_names(field.message_type, f"{prefix}{field.name}.")
+        else:
+            names.add(f"{prefix}{field.name}")
+    return names
 
-    (step,) = recorder.stop(SYNTH_VIN)["steps"]
-    assert len(numbers) > 70
-    exact = {name for name in numbers if name in step["changes"] and float(step["changes"][name]["value"]) == 1234}
-    assert exact <= recording_module.EXACT
-    prediction = step["changes"]["charging_prediction_max_soc"]["value"]
-    assert prediction["predicted_end_time"] == "2024-01-01T00:00:00Z"
+
+def test_somebody_looked_at_every_attribute() -> None:
+    """Fails for a new attribute of the definition. What to do: see recording_attributes.py."""
+    fields = vehicle_events_pb2.VehicleStatusUpdate.DESCRIPTOR.fields_by_name
+    names = {name for name, field in fields.items() if field.message_type}
+    names |= {
+        f"{name}.{part}"
+        for name in attributes_module.NESTED
+        for part in _nested_names(fields[name].message_type.fields_by_name["value"].message_type)
+    }
+    nested = {f"{name}.{part}" for name, parts in attributes_module.NESTED.items() for part in parts}
+    lists = [
+        attributes_module.SKIPPED,
+        attributes_module.ROUNDED.keys(),
+        attributes_module.EXACT,
+        attributes_module.STATES,
+        attributes_module.NESTED.keys(),
+        nested,
+    ]
+
+    assert names - set().union(*lists) == set(), "in no list"
+    assert set().union(*lists) - names == set(), "not in the definition"
+    assert sum(map(len, lists)) == len(names), "in two lists"
+    for name in attributes_module.STATES:
+        value = fields[name].message_type.fields_by_name["value"]
+        assert value.enum_type or value.type == value.TYPE_BOOL, f"{name} is a number"
+
+
+def test_unknown_data_is_left_out_and_named(clock: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> None:
+    """We learn that there is something new, not what it says."""
+    monkeypatch.setattr(recording_module, "EXACT", attributes_module.EXACT - {"soc"})
+    monkeypatch.setattr(
+        recording_module, "NESTED", {**attributes_module.NESTED, "charge_inlets": frozenset({"coupler_state"})}
+    )
+    client, recorder = make_car_client(), VehicleRecorder()
+    message = status(full=True, soc=41, max_soc=80, vtime=1)
+    update = message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN]
+    inlet = update.charge_inlets.value.add()
+    inlet.coupler_state, inlet.lock_state = 1, 1
+    # Fields the definition does not know: 1000 of the car, 100 of an attribute
+    update.MergeFromString(bytes([0xC2, 0x3E, len(SECRET)]) + SECRET.encode())
+    update.max_soc.MergeFromString(bytes([0xA0, 0x06, 0x7B]))
+    recorder.message(client, message)
+    recorder.start(client, SYNTH_VIN)
+    recording = recorder.stop(SYNTH_VIN)
+
+    changes = recording["steps"][0]["changes"]
+    assert changes.keys() == {"max_soc", "charge_inlets"}
+    assert [*changes["charge_inlets"]["value"][0]] == ["coupler_state"]
+    # Known and left out for good, like vtime, is not worth a word
+    assert recording["not_recorded"] == ["charge_inlets.lock_state", "field 1000", "max_soc.field 100", "soc"]
+    assert SECRET not in json.dumps(recording)
+
+
+def test_times_in_a_value(clock: SimpleNamespace) -> None:
+    """A prediction is kept, without the time of day it holds."""
+    client, recorder = make_car_client(), VehicleRecorder()
+    message = status(full=True)
+    update = message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN]
+    update.charging_prediction_max_soc.value.predicted_end_time.seconds = int(NOW.timestamp())
+    update.charging_prediction_max_soc.value.predicted_electrical_energy_range = 523
+    recorder.message(client, message)
+    recorder.start(client, SYNTH_VIN)
+
+    value = recorder.stop(SYNTH_VIN)["steps"][0]["changes"]["charging_prediction_max_soc"]["value"]
+    assert value == {"predicted_end_time": "2024-01-01T00:00:00Z", "predicted_electrical_energy_range": "530"}
 
 
 def test_command_without_pin_and_time(clock: SimpleNamespace) -> None:

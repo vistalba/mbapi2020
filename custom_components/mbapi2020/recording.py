@@ -10,9 +10,9 @@ the states of a car, not a trace of it:
 - No times. The order of the steps is all a test needs.
 - No texts, as only they can hold a name, an address or an identifier, and no fields the
   message definition does not know.
-- Mileage, distances, ranges, durations and speeds are rounded, see ROUNDED. A new number is
-  rounded too, until it is added to EXACT.
-- The location, times of day and schedules are skipped, see SKIPPED_ATTRIBUTES.
+- Only attributes somebody looked at, see recording_attributes.py. It also tells which ones
+  are rounded or left out because of the location and the time of day. The names of all
+  others are in "not_recorded", without their content.
 - Of the equipment only what decides which entities a car gets, so that it does not become
   the fingerprint of one car.
 """
@@ -26,8 +26,8 @@ import math
 import re
 from typing import TYPE_CHECKING, Any
 
-from google.protobuf.descriptor import FieldDescriptor
 from google.protobuf.json_format import MessageToDict
+from google.protobuf.unknown_fields import UnknownFieldSet
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
@@ -35,6 +35,7 @@ from homeassistant.util.hass_dict import HassKey
 
 from .const import BUTTONS, LOCKS, LOGGER, BinarySensors, SensorConfigFields as scf
 from .proto import vehicle_events_pb2
+from .recording_attributes import EXACT, NESTED, ROUNDED, SKIPPED, STATES
 
 if TYPE_CHECKING:
     from .client import Client
@@ -50,83 +51,10 @@ STOPPED_BY_LIMIT = "limit"
 # In place of every time. The replay counts up from here, one second for each step.
 START = int(datetime(2024, 1, 1, tzinfo=dt_util.UTC).timestamp())
 
-SKIPPED_ATTRIBUTES = frozenset(
-    {
-        # The place
-        "position_heading",
-        "position_lat",
-        "position_long",
-        # The time of day, and with it the habits of the user
-        "auxheattime1",
-        "auxheattime2",
-        "auxheattime3",
-        "charging_break_clock_timer",
-        "charging_timer",
-        "departure_time_weekday",
-        "departuretime",
-        "departuretimesoc",
-        "endof_charge_time_weekday",
-        "endofchargetime",
-        "next_departure_time",
-        "next_departure_time_weekday",
-        "remote_start_endtime",
-        "weekly_profile",
-        "weekly_set_h_u",
-        "charging_schedule_active",
-        "charging_schedule_requested",
-        "last_park_event",
-        "socprofile",
-        "tire_press_meas_timestamp",
-        "vtime",
-        # Identifiers
-        "last_park_event_id",
-        "remote_update_start_status",
-    }
-)
-# Numbers are rounded up to a multiple of this, 0 stays 0
-ROUNDED_BY = 10
-ROUNDED = {
-    "odo": 10_000,
-    "serviceintervaldistance": 10_000,
-    "serviceintervaldays": 100,
-    # Never reset, this is the mileage
-    "distance_electrical_reset": 1000,
-    "distance_gas_reset": 1000,
-    "distance_reset": 1000,
-    "distance_z_e_reset": 1000,
-    "driven_time_reset": 1000,
-    "driven_time_z_e_reset": 1000,
-    "remote_start_temperature": 5,
-    "electricconsumptionreset": 5,
-    "electricconsumptionstart": 5,
-    "gasconsumptionreset": 5,
-    "gasconsumptionstart": 5,
-    "liquidconsumptionreset": 5,
-    "liquidconsumptionstart": 5,
-}
-# Numbers that say nothing about the car or the user
-EXACT = frozenset(
-    {
-        "child_presence_detection_warning_counter",
-        "max_soc",
-        "max_soc_lower_limit",
-        "max_soc_upper_limit",
-        "min_soc",
-        "min_soc_lower_limit",
-        "min_soc_upper_limit",
-        "soc",
-        "target_soc",
-        "tire_pressure_inner_rear_left",
-        "tire_pressure_inner_rear_right",
-        "tirepressure_front_left",
-        "tirepressure_front_right",
-        "tirepressure_rear_left",
-        "tirepressure_rear_right",
-        "turn_off_engine_pre_warning_time",
-    }
-)
-# The generation and the software of the car, shared by every car of that kind
+# The kind of car and its software, shared by every car of that kind
 VEHICLE_INFORMATION = (
+    "baumuster",
+    "modelYearCode",
     "starArchitecture",
     "headUnitType",
     "headUnitSoftwareVersion",
@@ -161,15 +89,6 @@ USED_CAPABILITIES = frozenset(
 _TIMESTAMPS = range(1577836800, 2208988800)
 _READING = re.compile(r"-?\d{1,7}(?:[.,]\d{1,3})?")
 _CODE = re.compile(r"[A-Za-z][A-Za-z_.-]{0,60}|\d{1,6}")
-_DISTANCE = re.compile(r"range|distance|duration", re.IGNORECASE)
-_NUMBERS = (
-    FieldDescriptor.CPPTYPE_INT32,
-    FieldDescriptor.CPPTYPE_INT64,
-    FieldDescriptor.CPPTYPE_UINT32,
-    FieldDescriptor.CPPTYPE_UINT64,
-    FieldDescriptor.CPPTYPE_FLOAT,
-    FieldDescriptor.CPPTYPE_DOUBLE,
-)
 _CLOCK = re.compile(r"time|hour|minute|day|begin|end|expiration", re.IGNORECASE)
 
 
@@ -190,42 +109,69 @@ def _clean(message: Any) -> None:
                 timestamp.seconds = START
                 timestamp.nanos = 0
         elif field.message_type is not None:
-            for part in value.values() if hasattr(value, "values") else value if hasattr(value, "add") else [value]:
-                if hasattr(part, "ListFields"):
-                    _clean(part)
+            for part in _parts(value):
+                _clean(part)
         elif field.type in (field.TYPE_STRING, field.TYPE_BYTES):
             # Only the display value of a reading is text without being one
             if field.name != "display_value" or not _READING.fullmatch(value):
                 message.ClearField(field.name)
-        elif field.cpp_type in (field.CPPTYPE_INT32, field.CPPTYPE_INT64) and isinstance(value, int):
-            if value in _TIMESTAMPS or value // 1000 in _TIMESTAMPS:
-                message.ClearField(field.name)
-            elif _DISTANCE.search(field.name):
-                setattr(message, field.name, _rounded(value, ROUNDED_BY))
+        elif isinstance(value, int) and (value in _TIMESTAMPS or value // 1000 in _TIMESTAMPS):
+            message.ClearField(field.name)
+        elif field.name == "predicted_electrical_energy_range":
+            setattr(message, field.name, _rounded(value, 10))
 
 
-def _round(name: str, attribute: Any) -> None:
+def _parts(value: Any) -> list[Any]:
+    """Return the messages in the value of a field."""
+    values = value.values() if hasattr(value, "values") else value if hasattr(value, "add") else [value]
+    return [part for part in values if hasattr(part, "ListFields")]
+
+
+def _round(attribute: Any, step: int) -> None:
     """Round the number of an attribute and the text that shows it, in place."""
-    field = attribute.DESCRIPTOR.fields_by_name.get("value")
-    if name in EXACT or field is None or field.cpp_type not in _NUMBERS or not attribute.value:
-        return
-    step = ROUNDED.get(name, ROUNDED_BY)
     attribute.value = _rounded(attribute.value, step)
-    if display := getattr(attribute, "display_value", ""):
+    if attribute.value and (display := getattr(attribute, "display_value", "")):
         attribute.display_value = str(_rounded(float(display.replace(",", ".")), step))
 
 
-def _attributes(update: Any) -> dict[str, dict[str, Any]]:
-    """Return the attributes of a status of the car that may be recorded."""
+def _keep(message: Any, allowed: frozenset[str], path: str, found: set[str], prefix: str = "") -> None:
+    """Remove the fields of a message that are not allowed and note their names, in place."""
+    found.update(f"{path}{prefix}field {field.field_number}" for field in UnknownFieldSet(message))
+    for field, value in list(message.ListFields()):
+        name = f"{prefix}{field.name}"
+        if name in allowed or field.name == "metadata":
+            continue
+        if any(other.startswith(f"{name}.") for other in allowed):
+            for part in _parts(value):
+                _keep(part, allowed, path, found, f"{name}.")
+        else:
+            message.ClearField(field.name)
+            if f"{path}{name}" not in SKIPPED:
+                found.add(f"{path}{name}")
+
+
+def _attributes(update: Any, found: set[str]) -> dict[str, dict[str, Any]]:
+    """Return the attributes of a status of the car that may be recorded, and note what nobody looked at."""
     copy = type(update)()
     copy.CopyFrom(update)
-    for name in SKIPPED_ATTRIBUTES:
-        copy.ClearField(name)
-    copy.ClearField("fin_or_vin")
-    copy.ClearField("full_update")
+    found.update(f"field {field.field_number}" for field in UnknownFieldSet(copy))
+    for field, attribute in list(copy.ListFields()):
+        name = field.name
+        found.update(
+            f"{name}.field {unknown.field_number}" for part in _parts(attribute) for unknown in UnknownFieldSet(part)
+        )
+        if field.message_type is None or name in SKIPPED:
+            copy.ClearField(name)
+        elif name in NESTED:
+            for part in _parts(attribute.value):
+                _keep(part, NESTED[name], f"{name}.", found)
+        elif name not in ROUNDED and name not in EXACT and name not in STATES:
+            copy.ClearField(name)
+            found.add(name)
     _clean(copy)
-    for field, attribute in copy.ListFields():
-        _round(field.name, attribute)
+    for name, step in ROUNDED.items():
+        if copy.HasField(name):
+            _round(getattr(copy, name), step)
     attributes = MessageToDict(copy, preserving_proto_field_name=True)
     for attribute in attributes.values():
         if not attribute.get("metadata", True):
@@ -289,6 +235,7 @@ class Recording:
     started: datetime
     steps: list[dict[str, Any]] = dataclass_field(default_factory=list)
     stopped: str | None = None
+    not_recorded: set[str] = dataclass_field(default_factory=set)
     _state: dict[str, Any] = dataclass_field(default_factory=dict)
     _size: int = 0
 
@@ -303,7 +250,7 @@ class Recording:
 
     def status(self, update: Any, full: bool) -> None:
         """Record what changed. A full status without a change is left out."""
-        attributes = _attributes(update)
+        attributes = _attributes(update, self.not_recorded)
         changes = {name: attribute for name, attribute in attributes.items() if self._state.get(name) != attribute}
         removed = sorted(self._state.keys() - attributes.keys()) if full else []
         if not changes and not removed:
@@ -332,7 +279,12 @@ class Recording:
 
     def as_dict(self) -> dict[str, Any]:
         """Return the recording without the time it was made."""
-        return {**self.header, "stopped": self.stopped, "steps": self.steps}
+        return {
+            **self.header,
+            "stopped": self.stopped,
+            "not_recorded": sorted(self.not_recorded),
+            "steps": self.steps,
+        }
 
 
 class VehicleRecorder:
@@ -386,7 +338,9 @@ class VehicleRecorder:
                 if vin in client.excluded_cars:
                     continue
                 if update.full_update or vin not in self._status:
+                    # With the fields the definition does not know, a recording names them
                     self._status[vin] = vehicle_events_pb2.VehicleStatusUpdate()
+                    self._status[vin].CopyFrom(update)
                 for field, value in update.ListFields():
                     if field.message_type is not None:
                         # Replaced as a whole, a merge would extend the lists
