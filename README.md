@@ -439,6 +439,19 @@ The events contain no positions and no response texts, VINs are masked.
 
 When a car sends a field or a value this integration does not know yet, a message appears under Settings → System → Repairs. It shows a report with the new data, the type and the software of the car, and a link that opens it as a pre-filled GitHub issue. Nothing is sent automatically. VIN, license plate, location, times and long numbers are hidden as far as they can be recognized, but check the content before you submit it: GitHub issues are public. Reported or ignored data does not come back.
 
+### Record a Drive or a Charge
+
+A recording lets the maintainers replay what your car did, without access to it. It becomes a test that every change of this integration has to pass.
+
+1. Run the action `mbapi2020.recording_start` with the VIN of the car.
+2. Drive, charge, park or send commands as usual.
+3. Run `mbapi2020.recording_stop`, then download the diagnostics report. It contains the last three recordings of each car.
+4. Attach the file to a [new issue](https://github.com/ReneNulschDE/mbapi2020/issues/new?template=vehicle_recording.yml).
+
+A recording never contains VIN, license plate, location, names, texts, the PIN or fields this integration does not know. Attributes with a time of day are left out, all other times are moved to the same start, only the month of the recording is kept. It does contain the mileage, the charge level and what the car did when, counted from the start. The rest of the diagnostics report is described above.
+
+A recording is kept in memory only. It is lost with a restart of Home Assistant and ends by itself after 24 hours or 2 MB.
+
 ### Diagnostic Sensors
 
 [Diagnostic sensors](https://www.home-assistant.io/blog/2021/11/03/release-202111/#entity-categorization) are hidden by default, check the devices page to see the current values

@@ -1,0 +1,32 @@
+name: Share a recording of your car
+description: Help to test this integration with your model, without giving access to your car.
+title: "Recording: "
+labels: ["vehicle recording"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        1. Run the action `mbapi2020.recording_start` with the VIN of your car.
+        2. Drive, charge, park or send commands as usual.
+        3. Run `mbapi2020.recording_stop`, then download the diagnostics report of the integration.
+
+        **The file is public.** VIN, license plate and location are hidden, but please look through it before you attach it. The recording can become part of the tests of this project.
+  - type: textarea
+    id: file
+    validations:
+      required: true
+    attributes:
+      label: Diagnostics report
+      description: Drag the file into this field.
+  - type: textarea
+    id: situation
+    validations:
+      required: true
+    attributes:
+      label: What did the car do?
+      placeholder: Preconditioned at home, drove 20 km, charged at a DC station from 38 to 80 %, drove back.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Did an entity show something wrong?
+      description: Which entity, what did it show, and what would have been right?

@@ -676,6 +676,26 @@
           "description": "Ob der Eintrag sich wiederholt. Wird aus den Wochentagen abgeleitet, wenn leer. Die meisten Fahrzeuge akzeptieren nur 'Keine Auswahl'."
         }
       }
+    },
+    "recording_start": {
+      "name": "Aufzeichnung starten",
+      "description": "Zeichnet auf, was ein Auto meldet, zum Beispiel eine Fahrt oder einen Ladevorgang. FIN, Standort, Namen und Uhrzeiten werden nie aufgezeichnet. Die Aufzeichnung bleibt bis zum nächsten Neustart im Speicher, endet spätestens nach 24 Stunden und ist Teil der Diagnose.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin des Fahrzeugs"
+        }
+      }
+    },
+    "recording_stop": {
+      "name": "Aufzeichnung beenden",
+      "description": "Beendet die Aufzeichnung eines Autos. Lade danach die Diagnose der Integration herunter, sie enthält die Aufzeichnung.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin des Fahrzeugs"
+        }
+      }
     }
   },
   "entity": {
