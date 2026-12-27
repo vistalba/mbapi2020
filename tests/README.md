@@ -23,12 +23,12 @@ written to disk or to a test report. The synthetic VIN keeps the correct
 
 `tests/vehicles` holds recordings of cars, `test_vehicles.py` replays each one in a real Home
 Assistant and compares the states of all entities. A recording is made by the user with the actions
-`mbapi2020.recording_start` and `mbapi2020.recording_stop` and is part of the diagnostics. It holds no
-VIN, location, name or time of day, see `custom_components/mbapi2020/recording.py`.
+`mbapi2020.recording_start` and `mbapi2020.recording_stop` and is the answer of the second one. It
+holds no VIN, location, name or time, and distances are rounded, see `custom_components/mbapi2020/recording.py`.
 `example-electric` is fabricated.
 
 ```bash
-python -m tests.replay add diagnostics.json glc400-eq-dc-charging   # add a car
+python -m tests.replay add recording.txt glc400-eq-dc-charging   # add a car
 python -m tests.replay update                                       # after a wanted change
 ```
 

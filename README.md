@@ -437,14 +437,20 @@ The events contain no positions and no response texts, VINs are masked.
 
 A recording lets the maintainers replay what your car did, without access to it. It becomes a test that every change of this integration has to pass.
 
-1. Run the action `mbapi2020.recording_start` with the VIN of the car.
+1. Under Developer tools → Actions, run `mbapi2020.recording_start` with the VIN of the car.
 2. Drive, charge, park or send commands as usual.
-3. Run `mbapi2020.recording_stop`, then download the diagnostics report. It contains the last three recordings of each car.
-4. Attach the file to a [new issue](https://github.com/ReneNulschDE/mbapi2020/issues/new?template=vehicle_recording.yml).
+3. Run `mbapi2020.recording_stop`. The answer is the recording. Copy it into a text file.
+4. Attach the file to a [new issue](https://github.com/ReneNulschDE/mbapi2020/issues/new?template=vehicle_recording.yml). Do not attach a diagnostics report to the same issue, it holds times.
 
-A recording never contains VIN, license plate, location, names, texts, the PIN or fields this integration does not know. Attributes with a time of day are left out, all other times are moved to the same start, only the month of the recording is kept. It does contain the mileage, the charge level and what the car did when, counted from the start. The rest of the diagnostics report is described above.
+| | In the recording |
+| --- | --- |
+| Never | VIN, license plate, location, names, texts, PIN, times, schedules, fields this integration does not know |
+| Rounded up | mileage to 10,000 km, days to the next service to 100, distances, ranges, speed, durations and charging power to 10, consumption and interior temperature to 5 |
+| As it is | model, generation and software of the car, the equipment that decides which entities you get, the order of the states: doors, windows, locks, ignition, charge level, tire pressure, warnings |
 
-A recording is kept in memory only. It is lost with a restart of Home Assistant and ends by itself after 24 hours or 2 MB.
+An issue shows your GitHub name and when it was created. Whoever reads it knows that you have such a car.
+
+A recording is kept in memory only. It is lost with a restart of Home Assistant and ends by itself after 24 hours or 500 KB. A new recording replaces the last one.
 
 ### Diagnostic Sensors
 

@@ -6,25 +6,26 @@ body:
   - type: markdown
     attributes:
       value: |
-        1. Run the action `mbapi2020.recording_start` with the VIN of your car.
+        1. Under Developer tools → Actions, run `mbapi2020.recording_start` with the VIN of your car.
         2. Drive, charge, park or send commands as usual.
-        3. Run `mbapi2020.recording_stop`, then download the diagnostics report of the integration.
+        3. Run `mbapi2020.recording_stop` and copy the answer into a text file.
 
-        **The file is public.** VIN, license plate and location are hidden, but please look through it before you attach it. The recording can become part of the tests of this project.
+        **This issue is public and shows your GitHub name.** The recording holds no VIN, location or times, but please look through it before you attach it. Please do not attach a diagnostics report here, it holds times. The recording can become part of the tests of this project.
   - type: textarea
     id: file
     validations:
       required: true
     attributes:
-      label: Diagnostics report
-      description: Drag the file into this field.
+      label: Recording
+      description: Drag the text file into this field.
   - type: textarea
     id: situation
     validations:
       required: true
     attributes:
       label: What did the car do?
-      placeholder: Preconditioned at home, drove 20 km, charged at a DC station from 38 to 80 %, drove back.
+      description: No places and no times, please.
+      placeholder: Preconditioned, drove, charged at a DC station, drove back.
   - type: textarea
     id: wrong
     attributes:

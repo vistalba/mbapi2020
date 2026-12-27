@@ -1,15 +1,15 @@
 """Replay the recording of a car in a real Home Assistant, without a car and without a network.
 
-A recording comes from the diagnostics of a user, see custom_components/mbapi2020/recording.py.
+A recording comes from a user, see custom_components/mbapi2020/recording.py.
 Each folder in tests/vehicles is one virtual car:
 
     recording.json   what the car reported
     expected.json    the states every entity had to go through
 
-Add a car from a downloaded diagnostics file, then check expected.json by hand once,
+Add a car from the answer of the action mbapi2020.recording_stop, then check expected.json by hand once,
 a wrong state in it would be taken for a correct one from then on:
 
-    python -m tests.replay add ~/Downloads/diagnostics.json glc400-eq-dc-charging
+    python -m tests.replay add ~/Downloads/recording.txt glc400-eq-dc-charging
 
 After a wanted change of the states:
 
@@ -31,10 +31,12 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 from google.protobuf.json_format import ParseDict
+import yaml
 
 from custom_components.mbapi2020 import app_version, coordinator as coordinator_module, oauth, webapi, websocket
 from custom_components.mbapi2020.const import DOMAIN
 from custom_components.mbapi2020.proto import vehicle_events_pb2
+from custom_components.mbapi2020.recording import START
 from homeassistant import config_entries, core, loader
 from homeassistant.helpers import (
     area_registry as ar,
@@ -74,7 +76,7 @@ Expected = dict[str, dict[str, Any]]
 def _messages(steps: list[dict[str, Any]]):
     """Yield the messages of a recording as they came from the websocket."""
     status: dict[str, Any] = {}
-    for step in steps:
+    for number, step in enumerate(steps):
         message = vehicle_events_pb2.PushMessage()
         if "changes" in step:
             for name in step.get("removed", ()):
@@ -83,6 +85,10 @@ def _messages(steps: list[dict[str, Any]]):
             full = step.get("full", False)
             update = message.vehicle_status_updates.vehicle_status_updates[SYNTH_VIN]
             ParseDict(status if full else step["changes"], update, ignore_unknown_fields=True)
+            for field, attribute in update.ListFields():
+                if field.message_type is not None:
+                    # A recording has no times, only the order counts
+                    attribute.metadata.timestamp.seconds = START + number
             update.fin_or_vin = SYNTH_VIN
             update.full_update = full
         elif "command_status" in step:
@@ -256,15 +262,13 @@ def _write(path: Path, data: dict[str, Any], lines_of: str | None = None) -> Non
 
 
 def add(source: Path, name: str) -> Path:
-    """Create a virtual car from the last recording of a diagnostics file."""
-    content = json.loads(source.read_text(encoding="utf-8"))
-    recordings = content.get("data", {}).get("recordings")
-    if not recordings:
-        raise ValueError("The file has no recording. Start one with the action mbapi2020.recording_start.")
+    """Create a virtual car from a recording, as the YAML Home Assistant shows or as JSON."""
+    recording = yaml.safe_load(source.read_text(encoding="utf-8"))
+    if not isinstance(recording, dict) or not {"format", "steps"} <= recording.keys():
+        raise ValueError("The file is not the answer of the action mbapi2020.recording_stop.")
     folder = VEHICLES / name
     folder.mkdir(parents=True)
-    recording = {**recordings[-1], "integration": content.get("integration_manifest", {}).get("version")}
-    _write(folder / RECORDING, {**recording, "steps": recording.pop("steps")}, "steps")
+    _write(folder / RECORDING, recording, "steps")
     update(folder)
     return folder
 

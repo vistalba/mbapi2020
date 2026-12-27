@@ -13,7 +13,6 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_EXCLUDED_CARS, DOMAIN, JSON_EXPORT_IGNORED_KEYS
 from .event_log import async_get_event_log
 from .helper import LogHelper as loghelper, MBJSONEncoder
-from .recording import async_get_recorder
 from .ws_pause import pause_enabled, pause_start_hour
 
 
@@ -108,7 +107,4 @@ async def async_get_config_entry_diagnostics(
                 )
         data["cars"].append({masked_vin: _round_latitudes(json.loads(car_json))})
 
-    report = async_redact_data(data, JSON_EXPORT_IGNORED_KEYS)
-    # Anonymous from the start, see recording.py
-    report["recordings"] = async_get_recorder(hass).recordings(domain.client.cars)
-    return report
+    return async_redact_data(data, JSON_EXPORT_IGNORED_KEYS)
