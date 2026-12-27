@@ -89,6 +89,13 @@ ROUNDED = {
     "odo": 10_000,
     "serviceintervaldistance": 10_000,
     "serviceintervaldays": 100,
+    # Never reset, this is the mileage
+    "distance_electrical_reset": 1000,
+    "distance_gas_reset": 1000,
+    "distance_reset": 1000,
+    "distance_z_e_reset": 1000,
+    "driven_time_reset": 1000,
+    "driven_time_z_e_reset": 1000,
     "remote_start_temperature": 5,
     "electricconsumptionreset": 5,
     "electricconsumptionstart": 5,

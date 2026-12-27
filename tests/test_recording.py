@@ -179,6 +179,8 @@ def test_all_used_capabilities_are_recorded() -> None:
         ("odo", (323, 372, 9999, 10001), [10000, 20000]),
         ("serviceintervaldays", (725, 724, 0, -12), [800, 0, -100]),
         ("distance_start", (0, 0.4, 6.2, 9.9, 48.9), [0, 10, 50]),
+        ("distance_reset", (301.5, 350.5), [1000]),
+        ("driven_time_reset", (411, 507), [1000]),
         ("average_speed_start", (35.2, 30.8), [40]),
         ("rangeelectric", (266, 265, 261, 260), [270, 260]),
         ("driven_time_start", (10, 11, 12), [10, 20]),
