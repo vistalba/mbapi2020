@@ -1,0 +1,201 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Inaktiv",
+          "normal_heating": "Normal opvarmning",
+          "manual_heating": "Manuel opvarmning",
+          "post_heating": "Efteropvarmning",
+          "post_ventilation": "Efterventilation",
+          "auto_heating": "Automatisk opvarmning"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Åben",
+          "closed": "Lukket",
+          "pressed": "Klap trykket"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Åben",
+          "closed": "Lukket",
+          "pressed": "Klap trykket"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Ladeeffektgrænse"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Oplader",
+          "charging_ends": "Opladning slutter",
+          "charge_break": "Ladepause",
+          "unplugged": "Frakoblet",
+          "failure": "Fejl",
+          "slow": "Langsom",
+          "fast": "Hurtig",
+          "discharging": "Aflader",
+          "not_charging": "Oplader ikke",
+          "slow_after_trip_target": "Langsom opladning efter nået rejsemål",
+          "charging_after_trip_target": "Opladning efter nået rejsemål",
+          "fast_after_trip_target": "Hurtig opladning efter nået rejsemål",
+          "connected": "Tilsluttet",
+          "ac_charging": "AC-opladning",
+          "dc_charging": "DC-opladning",
+          "battery_calibration": "Batterikalibrering aktiv"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Deaktiveret",
+          "daily": "Daglig",
+          "weekly": "Ugentlig"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Låst",
+          "off": "Slukket",
+          "accessory": "Tilbehør",
+          "on": "Tændt"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Ikke aktiv",
+          "not_active": "Ikke aktiv",
+          "active": "Aktiv"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Ulåst",
+          "locked_internal": "Låst internt",
+          "locked": "Låst",
+          "partly_unlocked": "Delvist ulåst"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "instant": "Straks",
+          "home": "Hjem",
+          "work": "Arbejde",
+          "ac_dc_range_assist": "AC/DC standard med rækkeviddeassistent",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynamisk",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 planlagt",
+          "opportunity_charging": "AC/DC lejlighedsopladning",
+          "ac_timer": "AC-timer",
+          "iso_scheduled": "AC/DC ISO 15118-2 planlagt",
+          "ac_remote_schedule": "AC-fjernplanlægning",
+          "battery_calibration": "Batterikalibrering"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Grøn",
+          "yellow": "Gul",
+          "red": "Rød",
+          "green_yellow": "Grøn/gul"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Lukket",
+          "open": "Åben",
+          "open_lifting": "Åben løft",
+          "running": "Kører",
+          "anti_booming": "Vindstøjsposition",
+          "intermediate_sliding": "Glidende mellemposition",
+          "intermediate_lifting": "Løftende mellemposition",
+          "opening": "Åbner",
+          "closing": "Lukker",
+          "anti_booming_lifting": "Vindstøjsløft",
+          "intermediate": "Mellemposition",
+          "opening_lifting": "Åbner løft",
+          "closing_lifting": "Lukker løft"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Ingen advarsel",
+          "soft_warning": "Blød advarsel",
+          "low_pressure": "Lavt tryk",
+          "deflation": "Punktering"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Mellemposition",
+          "open": "Åben",
+          "closed": "Lukket",
+          "ventilating": "Ventilerer",
+          "intermediate_ventilating": "Mellemposition ventilation",
+          "running": "Kører"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Mellemposition",
+          "open": "Åben",
+          "closed": "Lukket",
+          "ventilating": "Ventilerer",
+          "intermediate_ventilating": "Mellemposition ventilation",
+          "running": "Kører"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Mellemposition",
+          "open": "Åben",
+          "closed": "Lukket",
+          "ventilating": "Ventilerer",
+          "intermediate_ventilating": "Mellemposition ventilation",
+          "running": "Kører"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Mellemposition",
+          "open": "Åben",
+          "closed": "Lukket",
+          "ventilating": "Ventilerer",
+          "intermediate_ventilating": "Mellemposition ventilation",
+          "running": "Kører"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Opladning aktiv"
+      },
+      "decklidstatus": {
+        "name": "Bagklap"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Bagklaplås"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Ekstravarme"
+      },
+      "precond": {
+        "name": "Forklimatisering"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Start forklimatisering"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Stop forklimatisering"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Blink lygter"
+      }
+    }
+  }
+}

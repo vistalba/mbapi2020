@@ -1,0 +1,269 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Inattivo",
+          "normal_heating": "Riscaldamento normale",
+          "normal_ventilation": "Ventilazione normale",
+          "manual_heating": "Riscaldamento manuale",
+          "post_heating": "Post riscaldamento",
+          "post_ventilation": "Post ventilazione",
+          "auto_heating": "Riscaldamento automatico"
+        }
+      },
+      "chargecoupleraclockstatus": {
+        "state": {
+          "locked": "Bloccato",
+          "unlocked": "Sbloccato"
+        }
+      },
+      "chargecoupleracstatus": {
+        "state": {
+          "plugged_both_sides": "Collegato su entrambi i lati",
+          "plugged_vehicle_side": "Collegato solo lato auto",
+          "not_plugged": "Non collegato",
+          "defect": "Sconosciuto a causa di un guasto"
+        }
+      },
+      "chargecouplerdclockstatus": {
+        "state": {
+          "locked": "Bloccato",
+          "unlocked": "Sbloccato"
+        }
+      },
+      "chargecouplerdcstatus": {
+        "state": {
+          "plugged_both_sides": "Collegato su entrambi i lati",
+          "plugged_vehicle_side": "Collegato solo lato auto",
+          "not_plugged": "Non collegato",
+          "defect": "Sconosciuto a causa di un guasto"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Aperto",
+          "closed": "Chiuso",
+          "pressed": "Sportellino premuto"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Aperto",
+          "closed": "Chiuso",
+          "pressed": "Sportellino premuto"
+        }
+      },
+      "charging_cost_total": {
+        "name": "Costo di ricarica totale"
+      },
+      "charging_energy_total": {
+        "name": "Energia di ricarica totale"
+      },
+      "charging_last_session": {
+        "name": "Ultima sessione di ricarica"
+      },
+      "chargingpowerecolimit": {
+        "name": "Limite potenza di ricarica"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "In ricarica",
+          "charging_ends": "Ricarica in completamento",
+          "charge_break": "Pausa di ricarica",
+          "unplugged": "Scollegato",
+          "failure": "Errore",
+          "slow": "Lenta",
+          "fast": "Veloce",
+          "discharging": "In scarica",
+          "not_charging": "Non in ricarica",
+          "slow_after_trip_target": "Ricarica lenta dopo raggiungimento obiettivo viaggio",
+          "charging_after_trip_target": "In ricarica dopo raggiungimento obiettivo viaggio",
+          "fast_after_trip_target": "Ricarica veloce dopo raggiungimento obiettivo viaggio",
+          "connected": "Collegato",
+          "ac_charging": "Ricarica AC",
+          "dc_charging": "Ricarica DC",
+          "battery_calibration": "Calibrazione batteria attiva"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Disabilitato",
+          "daily": "Giornaliero",
+          "weekly": "Settimanale"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Bloccato",
+          "off": "Spento",
+          "accessory": "Accessorio",
+          "on": "Acceso",
+          "start": "Avviamento"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Non attivo",
+          "not_active": "Non attivo",
+          "active": "Attivo"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Sbloccato",
+          "locked_internal": "Bloccato internamente",
+          "locked": "Bloccato",
+          "partly_unlocked": "Parzialmente sbloccato"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "instant": "Immediata",
+          "home": "Casa",
+          "work": "Lavoro",
+          "ac_dc_range_assist": "AC/DC standard con assistente autonomia",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dinamica",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 programmata",
+          "opportunity_charging": "AC/DC ricarica di opportunità",
+          "ac_timer": "Timer AC",
+          "iso_scheduled": "AC/DC ISO 15118-2 programmata",
+          "ac_remote_schedule": "Programmazione remota AC",
+          "battery_calibration": "Calibrazione della batteria"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Verde",
+          "yellow": "Giallo",
+          "red": "Rosso",
+          "orange": "Arancione",
+          "green_yellow": "Verde/Giallo"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Chiuso",
+          "open": "Aperto",
+          "open_lifting": "Sollevamento aperto",
+          "running": "In movimento",
+          "anti_booming": "Anti vibrazione",
+          "intermediate_sliding": "Scorrimento intermedio",
+          "intermediate_lifting": "Sollevamento intermedio",
+          "opening": "In apertura",
+          "closing": "In chiusura",
+          "anti_booming_lifting": "Sollevamento anti vibrazione",
+          "intermediate": "Posizione intermedia",
+          "opening_lifting": "Apertura in sollevamento",
+          "closing_lifting": "Chiusura in sollevamento"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Nessun avviso",
+          "soft_warning": "Avviso leggero",
+          "low_pressure": "Pressione bassa",
+          "deflation": "Sgonfiamento"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Posizione intermedia",
+          "open": "Aperto",
+          "closed": "Chiuso",
+          "ventilating": "Ventilazione",
+          "intermediate_ventilating": "Posizione di ventilazione intermedia",
+          "running": "In movimento"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Posizione intermedia",
+          "open": "Aperto",
+          "closed": "Chiuso",
+          "ventilating": "Ventilazione",
+          "intermediate_ventilating": "Posizione di ventilazione intermedia",
+          "running": "In movimento"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Posizione intermedia",
+          "open": "Aperto",
+          "closed": "Chiuso",
+          "ventilating": "Ventilazione",
+          "intermediate_ventilating": "Posizione di ventilazione intermedia",
+          "running": "In movimento"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Posizione intermedia",
+          "open": "Aperto",
+          "closed": "Chiuso",
+          "ventilating": "Ventilazione",
+          "intermediate_ventilating": "Posizione di ventilazione intermedia",
+          "running": "In movimento"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Ricarica attiva"
+      },
+      "decklidstatus": {
+        "name": "Cofano posteriore"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Serratura cofano posteriore"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Riscaldamento ausiliario"
+      },
+      "precond": {
+        "name": "Climatizzazione pre-ingresso"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Avvia preclimatizzazione"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Arresta preclimatizzazione"
+      },
+      "btn_sigpos_horn_start_now": {
+        "name": "Suona il clacson"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Lampeggia luci"
+      },
+      "btn_windows_ventilate": {
+        "name": "Ventila finestrini"
+      }
+    },
+    "number": {
+      "max_soc": {
+        "name": "Livello di carica target"
+      }
+    },
+    "cover": {
+      "window_front_left": {
+        "name": "Finestrino anteriore sinistro"
+      },
+      "window_front_right": {
+        "name": "Finestrino anteriore destro"
+      },
+      "window_rear_left": {
+        "name": "Finestrino posteriore sinistro"
+      },
+      "window_rear_right": {
+        "name": "Finestrino posteriore destro"
+      },
+      "windows": {
+        "name": "Finestrini"
+      }
+    }
+  }
+}

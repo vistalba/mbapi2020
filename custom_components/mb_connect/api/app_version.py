@@ -16,7 +16,7 @@ import uuid
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 
-from .regions import LOCALE, OS_NAME, OS_VERSION, RegionProfile
+from .regions import LOCALE, OS_NAME, RegionProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ class AppVersion:
         headers = self.oauth_headers(
             {
                 "Ris-Os-Name": OS_NAME,
-                "Ris-Os-Version": OS_VERSION,
+                "Ris-Os-Version": self.profile.os_version,
                 "X-Locale": LOCALE,
                 "X-Trackingid": str(uuid.uuid4()),
                 "X-Sessionid": str(uuid.uuid4()),
@@ -140,10 +140,14 @@ class AppVersion:
 
     def rest_headers(self, headers: dict[str, str]) -> dict[str, str]:
         """Return the headers of a REST request with the identity of the app."""
+        version = self.version
+        # The build number is known only for the built-in version
+        if self.profile.app_build and version == self.profile.app_version:
+            version = f"{version} ({self.profile.app_build})"
         return {
             **headers,
             "X-ApplicationName": self.profile.app_name,
-            "ris-application-version": self.version,
+            "ris-application-version": version,
             "ris-sdk-version": self.profile.sdk_version,
             "User-Agent": self.profile.rest_user_agent.format(version=self.version),
         }

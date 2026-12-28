@@ -1,0 +1,875 @@
+auxheat_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    time_selection:
+      required: true
+      default: "0"
+      example: "0"
+      selector:
+        select:
+          translation_key: "time_selection"
+          options:
+            - "0"
+            - "1"
+            - "2"
+            - "3"
+    time_1:
+      required: true
+      default: 0
+      example: "480"
+      selector:
+        number:
+          min: 0
+          max: 1439
+          step: 1
+          mode: "slider"
+    time_2:
+      required: true
+      default: 0
+      example: "480"
+      selector:
+        number:
+          min: 0
+          max: 1439
+          step: 1
+          mode: "slider"
+    time_3:
+      required: true
+      default: 0
+      example: "480"
+      selector:
+        number:
+          min: 0
+          max: 1439
+          step: 1
+          mode: "slider"
+
+auxheat_start:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+auxheat_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+battery_max_soc_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    max_soc:
+      required: true
+      default: 100
+      example: "80"
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: "slider"
+    charge_program:
+      example: "0"
+      selector:
+        select:
+          translation_key: "charge_program"
+          options:
+            - "0"
+            - "2"
+            - "3"
+
+charge_coupler_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+
+charge_program_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    charge_program:
+      required: true
+      default: "0"
+      example: "0"
+      selector:
+        select:
+          translation_key: "charge_program"
+          options:
+            - "0"
+            - "2"
+            - "3"
+    max_soc:
+      example: "100"
+      selector:
+        select:
+          options:
+            - "50"
+            - "60"
+            - "70"
+            - "80"
+            - "90"
+            - "100"
+
+charging_break_clocktimer_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    status_timer_1:
+      selector:
+        select:
+          translation_key: "timer_status"
+          options:
+            - "notset"
+            - "active"
+            - "inactive"
+    starttime_timer_1:
+      selector:
+        time:
+    stoptime_timer_1:
+      selector:
+        time:
+    status_timer_2:
+      selector:
+        select:
+          translation_key: "timer_status"
+          options:
+            - "notset"
+            - "active"
+            - "inactive"
+    starttime_timer_2:
+      selector:
+        time:
+    stoptime_timer_2:
+      selector:
+        time:
+    status_timer_3:
+      selector:
+        select:
+          translation_key: "timer_status"
+          options:
+            - "notset"
+            - "active"
+            - "inactive"
+    starttime_timer_3:
+      selector:
+        time:
+    stoptime_timer_3:
+      selector:
+        time:
+    status_timer_4:
+      selector:
+        select:
+          translation_key: "timer_status"
+          options:
+            - "notset"
+            - "active"
+            - "inactive"
+    starttime_timer_4:
+      selector:
+        time:
+    stoptime_timer_4:
+      selector:
+        time:
+
+doors_lock:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+doors_unlock:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+
+download_images:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+engine_start:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+
+engine_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+hv_battery_start_conditioning:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+hv_battery_stop_conditioning:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+preconditioning_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    departure_time_mode:
+      default: "0"
+      example: "0"
+      selector:
+        select:
+          translation_key: "departure_time_mode"
+          options:
+            - "0"
+            - "1"
+            - "2"
+    departure_time:
+      default: 0
+      example: "480"
+      selector:
+        number:
+          min: 0
+          max: 1439
+          step: 1
+          mode: "slider"
+
+preconditioning_configure_seats:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    front_left:
+      selector:
+        boolean:
+    front_right:
+      selector:
+        boolean:
+    rear_left:
+      selector:
+        boolean:
+    rear_right:
+      selector:
+        boolean:
+
+preheat_start:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    type:
+      required: true
+      default: "0"
+      example: "0"
+      selector:
+        select:
+          translation_key: "preheat_type"
+          options:
+            - "0"
+            - "1"
+
+preheat_start_departure_time:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    time:
+      required: true
+      default: 0
+      example: "480"
+      selector:
+        number:
+          min: 0
+          max: 1439
+          step: 1
+          mode: "slider"
+
+preheat_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+preheat_stop_departure_time:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+send_route:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    title:
+      required: true
+      example: "Brandenburger Tor"
+      selector:
+        text:
+    latitude:
+      required: true
+      example: "52.5162746"
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: any
+          mode: "box"
+    longitude:
+      required: true
+      example: "13.3755154"
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: any
+          mode: "box"
+    city:
+      required: true
+      example: "Berlin"
+      selector:
+        text:
+    postcode:
+      required: true
+      example: "10117"
+      selector:
+        text:
+    street:
+      required: true
+      example: "Pariser Platz"
+      selector:
+        text:
+
+sigpos_start:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    sigpos_type:
+      default: "0"
+      example: "0"
+      selector:
+        select:
+          translation_key: "sigpos_type"
+          options:
+            - "0"
+            - "1"
+            - "2"
+            - "3"
+    sigpos_duration:
+      default: 8
+      example: "8"
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 1
+          mode: "slider"
+    horn_repeat:
+      example: "1"
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 1
+          mode: "box"
+
+sunroof_close:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+sunroof_open:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+
+sunroof_tilt:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+
+temperature_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    front_left:
+      selector:
+        select:
+          translation_key: "temperature"
+          options:
+            - "0"
+            - "16"
+            - "16.5"
+            - "17"
+            - "17.5"
+            - "18"
+            - "18.5"
+            - "19"
+            - "19.5"
+            - "20"
+            - "20.5"
+            - "21"
+            - "21.5"
+            - "22"
+            - "22.5"
+            - "23"
+            - "23.5"
+            - "24"
+            - "24.5"
+            - "25"
+            - "25.5"
+            - "26"
+            - "26.5"
+            - "27"
+            - "27.5"
+            - "28"
+            - "30"
+    front_center:
+      selector:
+        select:
+          translation_key: "temperature"
+          options:
+            - "0"
+            - "16"
+            - "16.5"
+            - "17"
+            - "17.5"
+            - "18"
+            - "18.5"
+            - "19"
+            - "19.5"
+            - "20"
+            - "20.5"
+            - "21"
+            - "21.5"
+            - "22"
+            - "22.5"
+            - "23"
+            - "23.5"
+            - "24"
+            - "24.5"
+            - "25"
+            - "25.5"
+            - "26"
+            - "26.5"
+            - "27"
+            - "27.5"
+            - "28"
+            - "30"
+    front_right:
+      selector:
+        select:
+          translation_key: "temperature"
+          options:
+            - "0"
+            - "16"
+            - "16.5"
+            - "17"
+            - "17.5"
+            - "18"
+            - "18.5"
+            - "19"
+            - "19.5"
+            - "20"
+            - "20.5"
+            - "21"
+            - "21.5"
+            - "22"
+            - "22.5"
+            - "23"
+            - "23.5"
+            - "24"
+            - "24.5"
+            - "25"
+            - "25.5"
+            - "26"
+            - "26.5"
+            - "27"
+            - "27.5"
+            - "28"
+            - "30"
+    rear_left:
+      selector:
+        select:
+          translation_key: "temperature"
+          options:
+            - "0"
+            - "16"
+            - "16.5"
+            - "17"
+            - "17.5"
+            - "18"
+            - "18.5"
+            - "19"
+            - "19.5"
+            - "20"
+            - "20.5"
+            - "21"
+            - "21.5"
+            - "22"
+            - "22.5"
+            - "23"
+            - "23.5"
+            - "24"
+            - "24.5"
+            - "25"
+            - "25.5"
+            - "26"
+            - "26.5"
+            - "27"
+            - "27.5"
+            - "28"
+            - "30"
+    rear_right:
+      selector:
+        select:
+          translation_key: "temperature"
+          options:
+            - "0"
+            - "16"
+            - "16.5"
+            - "17"
+            - "17.5"
+            - "18"
+            - "18.5"
+            - "19"
+            - "19.5"
+            - "20"
+            - "20.5"
+            - "21"
+            - "21.5"
+            - "22"
+            - "22.5"
+            - "23"
+            - "23.5"
+            - "24"
+            - "24.5"
+            - "25"
+            - "25.5"
+            - "26"
+            - "26.5"
+            - "27"
+            - "27.5"
+            - "28"
+            - "30"
+
+week_profile_configure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    operation:
+      required: true
+      selector:
+        select:
+          translation_key: "week_profile_operation"
+          options:
+            - "add"
+            - "update"
+            - "delete"
+    identifier:
+      example: "2"
+      selector:
+        number:
+          min: 0
+          max: 31
+          mode: "box"
+    time:
+      selector:
+        time:
+    days:
+      selector:
+        select:
+          translation_key: "weekday"
+          multiple: true
+          options:
+            - "monday"
+            - "tuesday"
+            - "wednesday"
+            - "thursday"
+            - "friday"
+            - "saturday"
+            - "sunday"
+    active:
+      selector:
+        boolean:
+    charging:
+      selector:
+        boolean:
+    precond:
+      selector:
+        boolean:
+    battery_precond:
+      selector:
+        boolean:
+    schedule_type:
+      selector:
+        select:
+          translation_key: "schedule_type"
+          options:
+            - "no_selection"
+            - "recurring"
+            - "non_recurring"
+            - "non_recurring_auto_delete"
+
+windows_close:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+windows_move:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+    front_left:
+      example: "80"
+      selector:
+        select:
+          options:
+            - "0"
+            - "10"
+            - "20"
+            - "30"
+            - "40"
+            - "50"
+            - "60"
+            - "70"
+            - "80"
+            - "90"
+            - "100"
+    front_right:
+      example: "80"
+      selector:
+        select:
+          options:
+            - "0"
+            - "10"
+            - "20"
+            - "30"
+            - "40"
+            - "50"
+            - "60"
+            - "70"
+            - "80"
+            - "90"
+            - "100"
+    rear_left:
+      example: "80"
+      selector:
+        select:
+          options:
+            - "0"
+            - "10"
+            - "20"
+            - "30"
+            - "40"
+            - "50"
+            - "60"
+            - "70"
+            - "80"
+            - "90"
+            - "100"
+    rear_right:
+      example: "80"
+      selector:
+        select:
+          options:
+            - "0"
+            - "10"
+            - "20"
+            - "30"
+            - "40"
+            - "50"
+            - "60"
+            - "70"
+            - "80"
+            - "90"
+            - "100"
+
+windows_open:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"
+
+windows_ventilate:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+    pin:
+      selector:
+        text:
+          type: "password"

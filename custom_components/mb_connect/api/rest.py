@@ -15,7 +15,7 @@ from .app_version import AppVersion
 from .auth import Auth
 from .errors import RateLimitedError, RequestError, TemporaryError
 from .proto import vehicle_events_pb2
-from .regions import OS_NAME, OS_VERSION, RegionProfile
+from .regions import OS_NAME, RegionProfile
 from .util import mask_text, to_int
 
 LOGGER = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ class Rest:
         self._profile = profile
         self._app_version = app_version
         self._on_refused = on_refused
-        self._session_id = str(uuid.uuid4()).upper()
+        self._session_id = str(uuid.uuid4())
         self._next_android: dict[str, bool] = {}
         self._android_works = True
 
@@ -171,15 +171,16 @@ class Rest:
         self, method: str, url: str, token: str, system: tuple[str, str] | None, timeout: ClientTimeout, **kwargs: Any
     ) -> bytes:
         """Send a request once."""
-        os_name, os_version = system or (OS_NAME, OS_VERSION)
+        os_name, os_version = system or (OS_NAME, self._profile.os_version)
         headers = self._app_version.rest_headers(
             {
                 "Authorization": f"Bearer {token}",
                 "X-SessionId": self._session_id,
-                "X-TrackingId": str(uuid.uuid4()).upper(),
+                "X-TrackingId": str(uuid.uuid4()),
                 "ris-os-name": os_name,
                 "ris-os-version": os_version,
                 "X-Locale": "de-DE",
+                "Accept-Language": "de-DE,de;q=0.9",
                 "Content-Type": "application/json; charset=UTF-8",
             }
         )

@@ -81,6 +81,14 @@ class Records:
         new["hourly"] = {key: values for key, values in self.hourly.items() if key >= hour}
         return old, new
 
+    def complete_until(self) -> float:
+        """Return the time before which no record is changed any more."""
+        now = self._wall()
+        last = self.connections[-1] if self.connections else {}
+        if last and "end" not in last and last.get("result") in (None, "connected"):
+            return min(now, float(last["time"]))
+        return now
+
     @staticmethod
     def join(old: Mapping[str, Any], new: Mapping[str, Any]) -> dict[str, Any]:
         """Return the records of both files. After a crash a record can be in both."""

@@ -1,0 +1,257 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Inactivo",
+          "normal_heating": "Calefacción normal",
+          "normal_ventilation": "Ventilación normal",
+          "manual_heating": "Calefacción manual",
+          "post_heating": "Calefacción posterior",
+          "post_ventilation": "Ventilación posterior",
+          "auto_heating": "Calefacción automática"
+        }
+      },
+      "chargecoupleraclockstatus": {
+        "state": {
+          "locked": "Bloqueado",
+          "unlocked": "Desbloqueado"
+        }
+      },
+      "chargecoupleracstatus": {
+        "state": {
+          "plugged_both_sides": "Conectado en ambos lados",
+          "plugged_vehicle_side": "Conectado solo en el lado del coche",
+          "not_plugged": "No conectado",
+          "defect": "Desconocido por avería"
+        }
+      },
+      "chargecouplerdclockstatus": {
+        "state": {
+          "locked": "Bloqueado",
+          "unlocked": "Desbloqueado"
+        }
+      },
+      "chargecouplerdcstatus": {
+        "state": {
+          "plugged_both_sides": "Conectado en ambos lados",
+          "plugged_vehicle_side": "Conectado solo en el lado del coche",
+          "not_plugged": "No conectado",
+          "defect": "Desconocido por avería"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Abierto",
+          "closed": "Cerrado",
+          "pressed": "Aleta presionada"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Abierta",
+          "closed": "Cerrada",
+          "pressed": "Aleta presionada"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Límite de potencia de carga"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Cargando",
+          "charging_ends": "Carga finalizada",
+          "charge_break": "Pausa de carga",
+          "unplugged": "Desenchufado",
+          "failure": "Fallo",
+          "slow": "Lenta",
+          "fast": "Rápida",
+          "discharging": "Descargando",
+          "not_charging": "No cargando",
+          "slow_after_trip_target": "Carga lenta después de alcanzar el objetivo del viaje",
+          "charging_after_trip_target": "Cargando después de alcanzar el objetivo del viaje",
+          "fast_after_trip_target": "Carga rápida después de alcanzar el objetivo del viaje",
+          "connected": "Conectado",
+          "ac_charging": "Carga AC",
+          "dc_charging": "Carga DC",
+          "battery_calibration": "Calibración de batería activa"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Deshabilitado",
+          "daily": "Diario",
+          "weekly": "Semanal"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Bloqueado",
+          "off": "Apagado",
+          "accessory": "Accesorio",
+          "on": "Encendido",
+          "start": "Inicio"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "No activo",
+          "not_active": "No activo",
+          "active": "Activo"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Desbloqueado",
+          "locked_internal": "Bloqueado int",
+          "locked": "Bloqueado",
+          "partly_unlocked": "Parcialmente desbloqueado"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "Estándar",
+          "instant": "Inmediata",
+          "home": "Casa",
+          "work": "Trabajo",
+          "ac_dc_standard": "AC/DC estándar",
+          "ac_dc_range_assist": "AC/DC estándar con asistente de autonomía",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dinámica",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 programada",
+          "opportunity_charging": "AC/DC carga de oportunidad",
+          "ac_timer": "Temporizador AC",
+          "iso_scheduled": "AC/DC ISO 15118-2 programada",
+          "ac_remote_schedule": "Programación remota AC",
+          "battery_calibration": "Calibración de la batería"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Verde",
+          "yellow": "Amarillo",
+          "red": "Rojo",
+          "orange": "Naranja",
+          "green_yellow": "Verde/Amarillo"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Cerrado",
+          "open": "Abierto",
+          "open_lifting": "Levantando abierto",
+          "running": "En funcionamiento",
+          "anti_booming": "Anti-bumping",
+          "intermediate_sliding": "Deslizante intermedio",
+          "intermediate_lifting": "Levantando intermedio",
+          "opening": "Abriendo",
+          "closing": "Cerrando",
+          "anti_booming_lifting": "Levantando anti-bumping",
+          "intermediate": "Posición intermedia",
+          "opening_lifting": "Levantando abriendo",
+          "closing_lifting": "Cerrando levantando"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Sin advertencia",
+          "soft_warning": "Advertencia suave",
+          "low_pressure": "Baja presión",
+          "deflation": "Desinflado"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Posición intermedia",
+          "open": "Abierto",
+          "closed": "Cerrado",
+          "ventilating": "Ventilando",
+          "intermediate_ventilating": "Posición intermedia de ventilación",
+          "running": "En movimiento"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Posición intermedia",
+          "open": "Abierto",
+          "closed": "Cerrado",
+          "ventilating": "Ventilando",
+          "intermediate_ventilating": "Posición intermedia de ventilación",
+          "running": "En movimiento"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Posición intermedia",
+          "open": "Abierto",
+          "closed": "Cerrado",
+          "ventilating": "Ventilando",
+          "intermediate_ventilating": "Posición intermedia de ventilación",
+          "running": "En movimiento"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Posición intermedia",
+          "open": "Abierto",
+          "closed": "Cerrado",
+          "ventilating": "Ventilando",
+          "intermediate_ventilating": "Posición intermedia de ventilación",
+          "running": "En movimiento"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Carga activa"
+      },
+      "decklidstatus": {
+        "name": "Tapa del maletero"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Bloqueo de la tapa del maletero"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Calefacción auxiliar"
+      },
+      "precond": {
+        "name": "Control climático previo a la entrada"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Iniciar preclimatización"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Detener preclimatización"
+      },
+      "btn_sigpos_horn_start_now": {
+        "name": "Tocar claxon"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Destellar luces"
+      },
+      "btn_windows_ventilate": {
+        "name": "Ventilar ventanillas"
+      }
+    },
+    "cover": {
+      "window_front_left": {
+        "name": "Ventanilla delantera izquierda"
+      },
+      "window_front_right": {
+        "name": "Ventanilla delantera derecha"
+      },
+      "window_rear_left": {
+        "name": "Ventanilla trasera izquierda"
+      },
+      "window_rear_right": {
+        "name": "Ventanilla trasera derecha"
+      },
+      "windows": {
+        "name": "Ventanillas"
+      }
+    }
+  }
+}

@@ -6,10 +6,12 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 OS_NAME = "ios"
+# Identity of the app where no newer one is known
 OS_VERSION = "26.3"
 SDK_VERSION = "4.20.1"
 LOCALE = "en-GB"
 APP_USER_AGENT = "Mercedes-Benz/3044 CFNetwork/3860.400.22 Darwin/25.3.0"
+EUROPE_USER_AGENT = "Mercedes-Benz/3546 CFNetwork/3896.300.71.2.4 Darwin/27.3.0"
 CHINA_USER_AGENT = "MyStarCN/1.63.0 (com.daimler.ris.mercedesme.cn.ios; build:1758; iOS 16.3.1) Alamofire/5.4.0"
 
 
@@ -32,6 +34,9 @@ class RegionProfile:
     client_id: str = "62778dc4-1de3-44f4-af95-115f06a3a008"
     app_name: str
     app_version: str
+    # Build number the app adds to its version in REST requests
+    app_build: str = ""
+    os_version: str = OS_VERSION
     sdk_version: str = SDK_VERSION
     store_country: str
     oauth_user_agent: str = APP_USER_AGENT
@@ -61,8 +66,15 @@ REGIONS: dict[Region, RegionProfile] = {
         region=Region.EUROPE,
         environment="emea",
         app_name="mycar-store-ece",
-        app_version="1.73.0",
+        # As sent by the app for iOS in December 2026
+        app_version="1.74.0",
+        app_build="3546",
+        os_version="27.3.1",
+        sdk_version="4.22.3",
         store_country="de",
+        oauth_user_agent=EUROPE_USER_AGENT,
+        rest_user_agent=EUROPE_USER_AGENT,
+        socket_user_agent=EUROPE_USER_AGENT,
     ),
     Region.NORTH_AMERICA: RegionProfile(
         region=Region.NORTH_AMERICA,

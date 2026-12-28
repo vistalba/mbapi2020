@@ -1,0 +1,206 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Ei aktiivinen",
+          "normal_heating": "Normaali lämmitys",
+          "normal_ventilation": "Normaali tuuletus",
+          "manual_heating": "Manuaalinen lämmitys",
+          "post_heating": "Jälkilämmitys",
+          "post_ventilation": "Jälkituuletus",
+          "auto_heating": "Automaattinen lämmitys"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Auki",
+          "closed": "Suljettu",
+          "pressed": "Luukku painettu"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Auki",
+          "closed": "Suljettu",
+          "pressed": "Luukku painettu"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Lataustehon raja"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Ladataan",
+          "charging_ends": "Lataus päättyy",
+          "charge_break": "Lataustauko",
+          "unplugged": "Irrotettu",
+          "failure": "Häiriö",
+          "slow": "Hidas",
+          "fast": "Nopea",
+          "discharging": "Purkautuu",
+          "not_charging": "Ei lataa",
+          "slow_after_trip_target": "Hidas lataus matkatason saavuttamisen jälkeen",
+          "charging_after_trip_target": "Lataus matkatason saavuttamisen jälkeen",
+          "fast_after_trip_target": "Nopea lataus matkatason saavuttamisen jälkeen",
+          "connected": "Yhdistetty",
+          "ac_charging": "AC-lataus",
+          "dc_charging": "DC-lataus",
+          "battery_calibration": "Akun kalibrointi aktiivinen"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Pois käytöstä",
+          "daily": "Päivittäinen",
+          "weekly": "Viikoittainen"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Lukittu",
+          "off": "Pois",
+          "accessory": "Lisälaitteet",
+          "on": "Päällä",
+          "start": "Käynnistys"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Ei aktiivinen",
+          "not_active": "Ei aktiivinen",
+          "active": "Aktiivinen"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Lukitsematon",
+          "locked_internal": "Lukittu sis.",
+          "locked": "Lukittu",
+          "partly_unlocked": "Osittain lukitsematon"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "Vakio",
+          "instant": "Heti",
+          "home": "Koti",
+          "work": "Työ",
+          "ac_dc_standard": "AC/DC vakio",
+          "ac_dc_range_assist": "AC/DC vakio ja toimintamatka-avustin",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynaaminen",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 ajastettu",
+          "opportunity_charging": "AC/DC satunnaislataus",
+          "ac_timer": "AC-ajastin",
+          "iso_scheduled": "AC/DC ISO 15118-2 ajastettu",
+          "ac_remote_schedule": "AC-etäajastus",
+          "battery_calibration": "Akun kalibrointi"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Vihreä",
+          "yellow": "Keltainen",
+          "red": "Punainen",
+          "orange": "Oranssi",
+          "green_yellow": "Vihreä/keltainen"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Suljettu",
+          "open": "Auki",
+          "open_lifting": "Tuuletusasento auki",
+          "running": "Liikkuu",
+          "anti_booming": "Melunvaimennus",
+          "intermediate_sliding": "Liu'utus välitila",
+          "intermediate_lifting": "Kallistus välitila",
+          "opening": "Avautuu",
+          "closing": "Sulkeutuu",
+          "anti_booming_lifting": "Melunvaimennus kallistettu",
+          "intermediate": "Väliasento",
+          "opening_lifting": "Kallistus avautuu",
+          "closing_lifting": "Kallistus sulkeutuu"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Ei varoitusta",
+          "soft_warning": "Lievä varoitus",
+          "low_pressure": "Matala paine",
+          "deflation": "Tyhjentyminen"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Väliasento",
+          "open": "Auki",
+          "closed": "Kiinni",
+          "ventilating": "Tuuletus",
+          "intermediate_ventilating": "Välituuletusasento",
+          "running": "Liikkuu"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Väliasento",
+          "open": "Auki",
+          "closed": "Kiinni",
+          "ventilating": "Tuuletus",
+          "intermediate_ventilating": "Välituuletusasento",
+          "running": "Liikkuu"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Väliasento",
+          "open": "Auki",
+          "closed": "Kiinni",
+          "ventilating": "Tuuletus",
+          "intermediate_ventilating": "Välituuletusasento",
+          "running": "Liikkuu"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Väliasento",
+          "open": "Auki",
+          "closed": "Kiinni",
+          "ventilating": "Tuuletus",
+          "intermediate_ventilating": "Välituuletusasento",
+          "running": "Liikkuu"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Lataus aktiivinen"
+      },
+      "decklidstatus": {
+        "name": "Tavaratilan kansi"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Tavaratilan kannen lukko"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Lisälämmitin"
+      },
+      "precond": {
+        "name": "Sisääntulon ilmastoinnin esisäätö"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Esilämmityksen käynnistys"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Esilämmityksen pysäytys"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Vilkuta valoja"
+      }
+    }
+  }
+}

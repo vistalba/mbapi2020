@@ -28,7 +28,7 @@ from .errors import (
     TemporaryError,
     TwoFactorError,
 )
-from .regions import LOCALE, OS_NAME, OS_VERSION, RegionProfile
+from .regions import LOCALE, OS_NAME, RegionProfile
 from .util import json_structure, to_int
 
 LOGGER = logging.getLogger(__name__)
@@ -471,7 +471,7 @@ class Auth:
         return self._app_version.oauth_headers(
             {
                 "Ris-Os-Name": OS_NAME,
-                "Ris-Os-Version": OS_VERSION,
+                "Ris-Os-Version": self._profile.os_version,
                 "X-Locale": LOCALE,
                 "X-Trackingid": str(uuid.uuid4()),
                 "X-Sessionid": self._session_id,

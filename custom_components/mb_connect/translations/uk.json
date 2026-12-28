@@ -1,0 +1,199 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Неактивне",
+          "normal_heating": "Звичайне опалення",
+          "normal_ventilation": "Звичайна вентиляція",
+          "manual_heating": "Ручне опалення",
+          "post_heating": "Дотопалення",
+          "post_ventilation": "Довентиляція",
+          "auto_heating": "Авто опалення"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Відкрита",
+          "closed": "Закрита",
+          "pressed": "Кришка натиснута"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Обмеження потужності заряджання"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Заряджання",
+          "charging_ends": "Заряджання завершується",
+          "charge_break": "Перерва заряджання",
+          "unplugged": "Відключено",
+          "failure": "Помилка",
+          "slow": "Повільне",
+          "fast": "Швидке",
+          "discharging": "Розряджання",
+          "not_charging": "Не заряджається",
+          "slow_after_trip_target": "Повільне заряджання після досягнення мети поїздки",
+          "charging_after_trip_target": "Заряджання після досягнення мети поїздки",
+          "fast_after_trip_target": "Швидке заряджання після досягнення мети поїздки",
+          "connected": "Підключено",
+          "ac_charging": "AC заряджання",
+          "dc_charging": "DC заряджання",
+          "battery_calibration": "Калібрування батареї активне"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Вимкнено",
+          "daily": "Щоденно",
+          "weekly": "Щотижнево"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Заблоковано",
+          "off": "Вимкнено",
+          "accessory": "Аксесуари",
+          "on": "Увімкнено",
+          "start": "Запуск"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Неактивний",
+          "not_active": "Неактивний",
+          "active": "Активний"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Розблоковано",
+          "locked_internal": "Заблоковано внутрішньо",
+          "locked": "Заблоковано",
+          "partly_unlocked": "Частково розблоковано"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "Стандартний",
+          "instant": "Негайно",
+          "home": "Дім",
+          "work": "Робота",
+          "ac_dc_standard": "AC/DC стандартний",
+          "ac_dc_range_assist": "AC/DC стандартний з асистентом запасу ходу",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 динамічний",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 запланований",
+          "opportunity_charging": "AC/DC заряджання за нагоди",
+          "ac_timer": "Таймер AC",
+          "iso_scheduled": "AC/DC ISO 15118-2 запланований",
+          "ac_remote_schedule": "Віддалене планування AC",
+          "battery_calibration": "Калібрування батареї"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Зелений",
+          "yellow": "Жовтий",
+          "red": "Червоний",
+          "orange": "Помаранчевий",
+          "green_yellow": "Зелено-жовтий"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Закритий",
+          "open": "Відкритий",
+          "open_lifting": "Відкритий з підняттям",
+          "running": "У русі",
+          "anti_booming": "Проти гулу",
+          "intermediate_sliding": "Проміжне зсувне",
+          "intermediate_lifting": "Проміжне підняте",
+          "opening": "Відкривається",
+          "closing": "Закривається",
+          "anti_booming_lifting": "Підняття проти гулу",
+          "intermediate": "Проміжне положення",
+          "opening_lifting": "Відкривається з підняттям",
+          "closing_lifting": "Закривається з підняттям"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Без попередження",
+          "soft_warning": "Слабке попередження",
+          "low_pressure": "Низький тиск",
+          "deflation": "Здування"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Проміжне положення",
+          "open": "Відкрито",
+          "closed": "Закрито",
+          "ventilating": "Провітрювання",
+          "intermediate_ventilating": "Проміжне положення провітрювання",
+          "running": "Рухається"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Проміжне положення",
+          "open": "Відкрито",
+          "closed": "Закрито",
+          "ventilating": "Провітрювання",
+          "intermediate_ventilating": "Проміжне положення провітрювання",
+          "running": "Рухається"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Проміжне положення",
+          "open": "Відкрито",
+          "closed": "Закрито",
+          "ventilating": "Провітрювання",
+          "intermediate_ventilating": "Проміжне положення провітрювання",
+          "running": "Рухається"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Проміжне положення",
+          "open": "Відкрито",
+          "closed": "Закрито",
+          "ventilating": "Провітрювання",
+          "intermediate_ventilating": "Проміжне положення провітрювання",
+          "running": "Рухається"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Заряджання активне"
+      },
+      "decklidstatus": {
+        "name": "Кришка багажника"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Замок кришки багажника"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Додаткове опалення"
+      },
+      "precond": {
+        "name": "Преклімат"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Запустити преклімат"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Зупинити преклімат"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Блимнути фарами"
+      }
+    }
+  }
+}

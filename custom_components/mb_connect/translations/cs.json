@@ -1,0 +1,205 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Neaktivní",
+          "normal_heating": "Normální vytápění",
+          "normal_ventilation": "Normální větrání",
+          "manual_heating": "Manuální vytápění",
+          "post_heating": "Dodatečné vytápění",
+          "post_ventilation": "Dodatečné větrání",
+          "auto_heating": "Automatické vytápění"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Otevřené",
+          "closed": "Zavřené",
+          "pressed": "Klapka stisknuta"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Otevřené",
+          "closed": "Zavřené",
+          "pressed": "Klapka stisknuta"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Limit nabíjecího výkonu"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Nabíjení",
+          "charging_ends": "Nabíjení ukončeno",
+          "charge_break": "Přestávka nabíjení",
+          "unplugged": "Odpojeno",
+          "failure": "Chyba",
+          "slow": "Pomalé",
+          "fast": "Rychlé",
+          "discharging": "Vybíjení",
+          "not_charging": "Nenabíjí se",
+          "slow_after_trip_target": "Pomalé nabíjení po dosažení cíle",
+          "charging_after_trip_target": "Nabíjení po dosažení cíle",
+          "fast_after_trip_target": "Rychlé nabíjení po dosažení cíle",
+          "connected": "Připojeno",
+          "ac_charging": "AC nabíjení",
+          "dc_charging": "DC nabíjení",
+          "battery_calibration": "Kalibrace baterie aktivní"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Deaktivováno",
+          "daily": "Denně",
+          "weekly": "Týdně"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Zamknuté",
+          "off": "Vypnuté",
+          "accessory": "Příslušenství",
+          "on": "Zapnuté"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Neaktivní",
+          "not_active": "Neaktivní",
+          "active": "Aktivní"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Odemčeno",
+          "locked_internal": "Zamčeno interně",
+          "locked": "Zamčeno",
+          "partly_unlocked": "Částečně odemčeno"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "Standardní",
+          "instant": "Okamžitě",
+          "home": "Domov",
+          "work": "Práce",
+          "ac_dc_standard": "AC/DC standardní",
+          "ac_dc_range_assist": "AC/DC standardní s asistentem dojezdu",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynamicky",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 plánovaně",
+          "opportunity_charging": "AC/DC příležitostné nabíjení",
+          "ac_timer": "AC časovač",
+          "iso_scheduled": "AC/DC ISO 15118-2 plánovaně",
+          "ac_remote_schedule": "AC vzdálené plánování",
+          "battery_calibration": "Kalibrace baterie"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Zelená",
+          "yellow": "Žlutá",
+          "red": "Červená",
+          "orange": "Oranžová",
+          "green_yellow": "Zeleno-žlutá"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Zavřeno",
+          "open": "Otevřeno",
+          "open_lifting": "Otevřená ventilace",
+          "running": "V pohybu",
+          "anti_booming": "Protihluková pozice",
+          "intermediate_sliding": "Střední posuv",
+          "intermediate_lifting": "Střední zvedání",
+          "opening": "Otevírání",
+          "closing": "Zavírání",
+          "anti_booming_lifting": "Zvednutí protihlukové",
+          "intermediate": "Střední poloha",
+          "opening_lifting": "Otevírání ventilace",
+          "closing_lifting": "Zavírání ventilace"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Žádné varování",
+          "soft_warning": "Mírné varování",
+          "low_pressure": "Nízký tlak",
+          "deflation": "Defekt"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Mezipoloha",
+          "open": "Otevřeno",
+          "closed": "Zavřeno",
+          "ventilating": "Větrání",
+          "intermediate_ventilating": "Mezipoloha větrání",
+          "running": "V pohybu"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Mezipoloha",
+          "open": "Otevřeno",
+          "closed": "Zavřeno",
+          "ventilating": "Větrání",
+          "intermediate_ventilating": "Mezipoloha větrání",
+          "running": "V pohybu"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Mezipoloha",
+          "open": "Otevřeno",
+          "closed": "Zavřeno",
+          "ventilating": "Větrání",
+          "intermediate_ventilating": "Mezipoloha větrání",
+          "running": "V pohybu"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Mezipoloha",
+          "open": "Otevřeno",
+          "closed": "Zavřeno",
+          "ventilating": "Větrání",
+          "intermediate_ventilating": "Mezipoloha větrání",
+          "running": "V pohybu"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Nabíjení aktivní"
+      },
+      "decklidstatus": {
+        "name": "Zavazadlový prostor"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Zámek zavazadlového prostoru"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Přídavné topení"
+      },
+      "precond": {
+        "name": "Předkondicionování"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Spustit předkondicionování"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Zastavit předkondicionování"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Blikat světly"
+      }
+    }
+  }
+}

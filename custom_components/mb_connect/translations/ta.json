@@ -1,0 +1,206 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "செயலற்றது",
+          "normal_heating": "இயல்பான வெப்பமாக்கல்",
+          "normal_ventilation": "இயல்பான காற்றோட்டம்",
+          "manual_heating": "கையேடு வெப்பமாக்கல்",
+          "post_heating": "பிந்தைய வெப்பமாக்கல்",
+          "post_ventilation": "பிந்தைய காற்றோட்டம்",
+          "auto_heating": "தானியங்கி வெப்பமாக்கல்"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "திறந்தது",
+          "closed": "மூடியது",
+          "pressed": "மடல் அழுத்தப்பட்டது"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "திறந்தது",
+          "closed": "மூடியது",
+          "pressed": "மடல் அழுத்தப்பட்டது"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "சார்ஜிங் சக்தி வரம்பு"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "சார்ஜிங்",
+          "charging_ends": "சார்ஜிங் முடிகிறது",
+          "charge_break": "சார்ஜ் இடைவெளி",
+          "unplugged": "துண்டிக்கப்பட்டது",
+          "failure": "தோல்வி",
+          "slow": "மெதுவான",
+          "fast": "வேகமான",
+          "discharging": "டிஸ்சார்ஜிங்",
+          "not_charging": "சார்ஜ் ஆகவில்லை",
+          "slow_after_trip_target": "பயண இலக்கை அடைந்த பின் மெதுவான சார்ஜிங்",
+          "charging_after_trip_target": "பயண இலக்கை அடைந்த பின் சார்ஜிங்",
+          "fast_after_trip_target": "பயண இலக்கை அடைந்த பின் வேகமான சார்ஜிங்",
+          "connected": "இணைக்கப்பட்டது",
+          "ac_charging": "AC சார்ஜிங்",
+          "dc_charging": "DC சார்ஜிங்",
+          "battery_calibration": "பேட்டரி அளவுத்திருத்தம் செயலில்"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "முடக்கப்பட்டது",
+          "daily": "நாள்தோறும்",
+          "weekly": "வாராந்திர"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "பூட்டப்பட்டது",
+          "off": "அணைக்கப்பட்டது",
+          "accessory": "துணை",
+          "on": "இயக்கத்தில்",
+          "start": "தொடக்கம்"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "செயலில் இல்லை",
+          "not_active": "செயலில் இல்லை",
+          "active": "செயலில்"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "திறக்கப்பட்டது",
+          "locked_internal": "உள்பூட்டப்பட்டது",
+          "locked": "பூட்டப்பட்டது",
+          "partly_unlocked": "ஓரளவு திறக்கப்பட்டது"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "நிலையான",
+          "instant": "உடனடி",
+          "home": "வீடு",
+          "work": "வேலை",
+          "ac_dc_standard": "AC/DC நிலையான",
+          "ac_dc_range_assist": "AC/DC நிலையான, பயண தூர உதவியுடன்",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 மாறும்",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 திட்டமிடப்பட்டது",
+          "opportunity_charging": "AC/DC வாய்ப்பு சார்ஜிங்",
+          "ac_timer": "AC டைமர்",
+          "iso_scheduled": "AC/DC ISO 15118-2 திட்டமிடப்பட்டது",
+          "ac_remote_schedule": "AC தொலைநிலை திட்டமிடல்",
+          "battery_calibration": "பேட்டரி அளவுத்திருத்தம்"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "பச்சை",
+          "yellow": "மஞ்சள்",
+          "red": "சிவப்பு",
+          "orange": "ஆரஞ்சு",
+          "green_yellow": "பச்சை/மஞ்சள்"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "மூடியது",
+          "open": "திறந்தது",
+          "open_lifting": "உயர்த்தி திறப்பு",
+          "running": "இயங்குகிறது",
+          "anti_booming": "அதிர்வு எதிர்ப்பு",
+          "intermediate_sliding": "நழுவும் இடைநிலை",
+          "intermediate_lifting": "உயர்த்தும் இடைநிலை",
+          "opening": "திறக்கிறது",
+          "closing": "மூடுகிறது",
+          "anti_booming_lifting": "அதிர்வு எதிர்ப்பு உயர்த்துதல்",
+          "intermediate": "இடைநிலை நிலை",
+          "opening_lifting": "உயர்த்தி திறக்கிறது",
+          "closing_lifting": "உயர்த்தி மூடுகிறது"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "எச்சரிக்கை இல்லை",
+          "soft_warning": "மென்மையான எச்சரிக்கை",
+          "low_pressure": "குறைந்த அழுத்தம்",
+          "deflation": "காற்றிழப்பு"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "இடைநிலை",
+          "open": "திறந்தது",
+          "closed": "மூடியது",
+          "ventilating": "காற்றோட்டம்",
+          "intermediate_ventilating": "இடைநிலை காற்றோட்டம்",
+          "running": "இயங்குகிறது"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "இடைநிலை",
+          "open": "திறந்தது",
+          "closed": "மூடியது",
+          "ventilating": "காற்றோட்டம்",
+          "intermediate_ventilating": "இடைநிலை காற்றோட்டம்",
+          "running": "இயங்குகிறது"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "இடைநிலை",
+          "open": "திறந்தது",
+          "closed": "மூடியது",
+          "ventilating": "காற்றோட்டம்",
+          "intermediate_ventilating": "இடைநிலை காற்றோட்டம்",
+          "running": "இயங்குகிறது"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "இடைநிலை",
+          "open": "திறந்தது",
+          "closed": "மூடியது",
+          "ventilating": "காற்றோட்டம்",
+          "intermediate_ventilating": "இடைநிலை காற்றோட்டம்",
+          "running": "இயங்குகிறது"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "சார்ஜிங் செயலில்"
+      },
+      "decklidstatus": {
+        "name": "டெக் மூடி"
+      },
+      "doorlockstatusdecklid": {
+        "name": "டெக் மூடி பூட்டு"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "துணை வெப்பமாக்கல்"
+      },
+      "precond": {
+        "name": "முன் நுழைவு காலநிலை கட்டுப்பாடு"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "முன்வெப்பமாக்கல் தொடக்கம்"
+      },
+      "btn_preheat_stop_now": {
+        "name": "முன்வெப்பமாக்கல் நிறுத்தம்"
+      },
+      "btn_sigpos_start_now": {
+        "name": "விளக்குகள் ஒளிர்தல்"
+      }
+    }
+  }
+}

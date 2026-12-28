@@ -1,0 +1,274 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Inaktiv",
+          "normal_heating": "Normal uppvärmning",
+          "manual_heating": "Manuell uppvärmning",
+          "post_heating": "Eftervärmning",
+          "post_ventilation": "Efterventilation",
+          "auto_heating": "Automatisk uppvärmning"
+        }
+      },
+      "chargecoupleraclockstatus": {
+        "state": {
+          "locked": "Låst",
+          "unlocked": "Upplåst"
+        }
+      },
+      "chargecoupleracstatus": {
+        "state": {
+          "plugged_both_sides": "Ansluten i båda ändar",
+          "plugged_vehicle_side": "Ansluten endast på bilsidan",
+          "not_plugged": "Inte ansluten",
+          "defect": "Okänd på grund av fel"
+        }
+      },
+      "chargecouplerdclockstatus": {
+        "state": {
+          "locked": "Låst",
+          "unlocked": "Upplåst"
+        }
+      },
+      "chargecouplerdcstatus": {
+        "state": {
+          "plugged_both_sides": "Ansluten i båda ändar",
+          "plugged_vehicle_side": "Ansluten endast på bilsidan",
+          "not_plugged": "Inte ansluten",
+          "defect": "Okänd på grund av fel"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Öppen",
+          "closed": "Stängd",
+          "pressed": "Lucka nedtryckt"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Öppen",
+          "closed": "Stängd",
+          "pressed": "Lucka nedtryckt"
+        }
+      },
+      "charging_cost_total": {
+        "name": "Total laddkostnad"
+      },
+      "charging_energy_total": {
+        "name": "Total laddenergi"
+      },
+      "charging_last_session": {
+        "name": "Senaste laddning"
+      },
+      "chargingpowerecolimit": {
+        "name": "Laddningseffektgräns"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Laddar",
+          "charging_ends": "Laddning avslutas",
+          "charge_break": "Laddningspaus",
+          "unplugged": "Urkopplad",
+          "failure": "Fel",
+          "slow": "Långsam",
+          "fast": "Snabb",
+          "discharging": "Laddar ur",
+          "not_charging": "Laddar inte",
+          "slow_after_trip_target": "Långsam laddning efter att ha nått resemål",
+          "charging_after_trip_target": "Laddning efter att ha nått resemål",
+          "fast_after_trip_target": "Snabb laddning efter att ha nått resemål",
+          "connected": "Ansluten",
+          "ac_charging": "AC-laddning",
+          "dc_charging": "DC-laddning",
+          "battery_calibration": "Batterikalibrering aktiv"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Inaktiverad",
+          "daily": "Dagligen",
+          "weekly": "Veckovis"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Låst",
+          "off": "Av",
+          "accessory": "Tillbehör",
+          "on": "På"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Ej aktiv",
+          "not_active": "Ej aktiv",
+          "active": "Aktiv"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Upplåst",
+          "locked_internal": "Låst internt",
+          "locked": "Låst",
+          "partly_unlocked": "Delvis upplåst"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "instant": "Omedelbart",
+          "home": "Hem",
+          "work": "Arbete",
+          "ac_dc_range_assist": "AC/DC standard med räckviddsassistent",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynamisk",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 schemalagd",
+          "opportunity_charging": "AC/DC tillfällesladdning",
+          "ac_timer": "AC-timer",
+          "iso_scheduled": "AC/DC ISO 15118-2 schemalagd",
+          "ac_remote_schedule": "AC-fjärrschemaläggning",
+          "battery_calibration": "Batterikalibrering"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Grön",
+          "yellow": "Gul",
+          "red": "Röd",
+          "green_yellow": "Grön/gul"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Stängd",
+          "open": "Öppen",
+          "open_lifting": "Öppen lyftning",
+          "running": "Körs",
+          "anti_booming": "Vindavvisande läge",
+          "intermediate_sliding": "Mellanläge glidande",
+          "intermediate_lifting": "Mellanläge lyftande",
+          "opening": "Öppnar",
+          "closing": "Stänger",
+          "anti_booming_lifting": "Vindavvisande lyftning",
+          "intermediate": "Mellanposition",
+          "opening_lifting": "Öppnar lyftning",
+          "closing_lifting": "Stänger lyftning"
+        }
+      },
+      "tcuconnectionstatelowchannel": {
+        "state": {
+          "connected": "Ansluten",
+          "reconnected": "Återansluten",
+          "disconnected": "Frånkopplad",
+          "unplanned_disconnect": "Oplanerad frånkoppling"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Ingen varning",
+          "soft_warning": "Mjuk varning",
+          "low_pressure": "Lågt tryck",
+          "deflation": "Punktering"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Mellanläge",
+          "open": "Öppen",
+          "closed": "Stängd",
+          "ventilating": "Ventilerar",
+          "intermediate_ventilating": "Mellanläge ventilation",
+          "running": "Rör sig"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Mellanläge",
+          "open": "Öppen",
+          "closed": "Stängd",
+          "ventilating": "Ventilerar",
+          "intermediate_ventilating": "Mellanläge ventilation",
+          "running": "Rör sig"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Mellanläge",
+          "open": "Öppen",
+          "closed": "Stängd",
+          "ventilating": "Ventilerar",
+          "intermediate_ventilating": "Mellanläge ventilation",
+          "running": "Rör sig"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Mellanläge",
+          "open": "Öppen",
+          "closed": "Stängd",
+          "ventilating": "Ventilerar",
+          "intermediate_ventilating": "Mellanläge ventilation",
+          "running": "Rör sig"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Laddning aktiv"
+      },
+      "decklidstatus": {
+        "name": "Bagagelucka"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Bagageluckslås"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Parkeringsvärmare"
+      },
+      "precond": {
+        "name": "Förklimatisering"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Starta förklimatisering"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Stoppa förklimatisering"
+      },
+      "btn_sigpos_horn_start_now": {
+        "name": "Tuta"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Blinka lampor"
+      },
+      "btn_windows_ventilate": {
+        "name": "Vädra via fönstren"
+      }
+    },
+    "number": {
+      "max_soc": {
+        "name": "Målladdningsnivå"
+      }
+    },
+    "cover": {
+      "window_front_left": {
+        "name": "Vänster framruta"
+      },
+      "window_front_right": {
+        "name": "Höger framruta"
+      },
+      "window_rear_left": {
+        "name": "Vänster bakruta"
+      },
+      "window_rear_right": {
+        "name": "Höger bakruta"
+      },
+      "windows": {
+        "name": "Fönster"
+      }
+    }
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Inactif",
+          "normal_heating": "Chauffage normal",
+          "normal_ventilation": "Ventilation normale",
+          "manual_heating": "Chauffage manuel",
+          "post_heating": "Post-chauffage",
+          "post_ventilation": "Post-ventilation",
+          "auto_heating": "Chauffage automatique"
+        }
+      },
+      "chargecoupleraclockstatus": {
+        "state": {
+          "locked": "Verrouillé",
+          "unlocked": "Déverrouillé"
+        }
+      },
+      "chargecoupleracstatus": {
+        "state": {
+          "plugged_both_sides": "Branché des deux côtés",
+          "plugged_vehicle_side": "Branché côté véhicule uniquement",
+          "not_plugged": "Non branché",
+          "defect": "Inconnu en raison d'un défaut"
+        }
+      },
+      "chargecouplerdclockstatus": {
+        "state": {
+          "locked": "Verrouillé",
+          "unlocked": "Déverrouillé"
+        }
+      },
+      "chargecouplerdcstatus": {
+        "state": {
+          "plugged_both_sides": "Branché des deux côtés",
+          "plugged_vehicle_side": "Branché côté véhicule uniquement",
+          "not_plugged": "Non branché",
+          "defect": "Inconnu en raison d'un défaut"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Ouverte",
+          "closed": "Fermée",
+          "pressed": "Trappe pressée"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Ouverte",
+          "closed": "Fermée",
+          "pressed": "Trappe pressée"
+        }
+      },
+      "charging_cost_total": {
+        "name": "Coût de charge total"
+      },
+      "charging_energy_total": {
+        "name": "Énergie de charge totale"
+      },
+      "charging_last_session": {
+        "name": "Dernière session de charge"
+      },
+      "chargingpowerecolimit": {
+        "name": "Limite de puissance de charge"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "En charge",
+          "charging_ends": "Fin de charge",
+          "charge_break": "Pause de charge",
+          "unplugged": "Débranché",
+          "failure": "Erreur",
+          "slow": "Lente",
+          "fast": "Rapide",
+          "discharging": "En décharge",
+          "not_charging": "Pas en charge",
+          "slow_after_trip_target": "Charge lente après avoir atteint l'objectif du trajet",
+          "charging_after_trip_target": "En charge après avoir atteint l'objectif du trajet",
+          "fast_after_trip_target": "Charge rapide après avoir atteint l'objectif du trajet",
+          "connected": "Connecté",
+          "ac_charging": "Charge CA",
+          "dc_charging": "Charge CC",
+          "battery_calibration": "Calibrage de la batterie en cours"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Désactivé",
+          "daily": "Quotidien",
+          "weekly": "Hebdomadaire"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Verrouillé",
+          "off": "Éteint",
+          "accessory": "Accessoire",
+          "on": "Allumé",
+          "start": "Démarrage"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Non actif",
+          "not_active": "Non actif",
+          "active": "Actif"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Déverrouillé",
+          "locked_internal": "Verrouillé int.",
+          "locked": "Verrouillé",
+          "partly_unlocked": "Partiellement déverrouillé"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "instant": "Immédiat",
+          "home": "Domicile",
+          "work": "Travail",
+          "ac_dc_standard": "CA/CC standard",
+          "ac_dc_range_assist": "CA/CC standard avec assistant d'autonomie",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynamique",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 programmé",
+          "opportunity_charging": "CA/CC charge d'opportunité",
+          "ac_timer": "Minuterie CA",
+          "iso_scheduled": "CA/CC ISO 15118-2 programmé",
+          "ac_remote_schedule": "Programmation à distance CA",
+          "battery_calibration": "Calibrage de la batterie"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Vert",
+          "yellow": "Jaune",
+          "red": "Rouge",
+          "green_yellow": "Vert/Jaune"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Fermée",
+          "open": "Ouvert",
+          "open_lifting": "Ouverture basculante",
+          "running": "En mouvement",
+          "anti_booming": "Anti-vibration",
+          "intermediate_sliding": "Coulissement intermédiaire",
+          "intermediate_lifting": "Basculement intermédiaire",
+          "opening": "En ouverture",
+          "closing": "En fermeture",
+          "anti_booming_lifting": "Basculement anti-vibration",
+          "intermediate": "Position intermédiaire",
+          "opening_lifting": "Ouverture basculante",
+          "closing_lifting": "Fermeture basculante"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Aucun avertissement",
+          "soft_warning": "Avertissement léger",
+          "low_pressure": "Pression basse",
+          "deflation": "Dégonflement"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Position intermédiaire",
+          "open": "Ouvert",
+          "closed": "Fermé",
+          "ventilating": "Aération",
+          "intermediate_ventilating": "Position d'aération intermédiaire",
+          "running": "En mouvement"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Position intermédiaire",
+          "open": "Ouvert",
+          "closed": "Fermé",
+          "ventilating": "Aération",
+          "intermediate_ventilating": "Position d'aération intermédiaire",
+          "running": "En mouvement"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Position intermédiaire",
+          "open": "Ouvert",
+          "closed": "Fermé",
+          "ventilating": "Aération",
+          "intermediate_ventilating": "Position d'aération intermédiaire",
+          "running": "En mouvement"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Position intermédiaire",
+          "open": "Ouvert",
+          "closed": "Fermé",
+          "ventilating": "Aération",
+          "intermediate_ventilating": "Position d'aération intermédiaire",
+          "running": "En mouvement"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Charge en cours"
+      },
+      "decklidstatus": {
+        "name": "Couvercle de coffre"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Serrure du couvercle de coffre"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Chauffage auxiliaire"
+      },
+      "precond": {
+        "name": "Climatisation avant montée"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Démarrer la préclimatisation"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Arrêter la préclimatisation"
+      },
+      "btn_sigpos_horn_start_now": {
+        "name": "Klaxonner"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Appel de phares"
+      },
+      "btn_windows_ventilate": {
+        "name": "Entrebâiller les vitres"
+      }
+    },
+    "number": {
+      "max_soc": {
+        "name": "Niveau de charge cible"
+      }
+    },
+    "cover": {
+      "window_front_left": {
+        "name": "Vitre avant gauche"
+      },
+      "window_front_right": {
+        "name": "Vitre avant droite"
+      },
+      "window_rear_left": {
+        "name": "Vitre arrière gauche"
+      },
+      "window_rear_right": {
+        "name": "Vitre arrière droite"
+      },
+      "windows": {
+        "name": "Vitres"
+      }
+    }
+  }
+}

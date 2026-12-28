@@ -1,0 +1,206 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Nieaktywne",
+          "normal_heating": "Ogrzewanie normalne",
+          "normal_ventilation": "Wentylacja normalna",
+          "manual_heating": "Ogrzewanie ręczne",
+          "post_heating": "Dogrzewanie",
+          "post_ventilation": "Wentylacja końcowa",
+          "auto_heating": "Ogrzewanie automatyczne"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "Otwarta",
+          "closed": "Zamknięta",
+          "pressed": "Klapa naciśnięta"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Otwarta",
+          "closed": "Zamknięta",
+          "pressed": "Klapa naciśnięta"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Limit mocy ładowania"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Ładowanie",
+          "charging_ends": "Ładowanie kończy się",
+          "charge_break": "Przerwa w ładowaniu",
+          "unplugged": "Odłączony",
+          "failure": "Awaria",
+          "slow": "Wolne",
+          "fast": "Szybkie",
+          "discharging": "Rozładowywanie",
+          "not_charging": "Nie ładuje",
+          "slow_after_trip_target": "Wolne ładowanie po osiągnięciu celu podróży",
+          "charging_after_trip_target": "Ładowanie po osiągnięciu celu podróży",
+          "fast_after_trip_target": "Szybkie ładowanie po osiągnięciu celu podróży",
+          "connected": "Podłączony",
+          "ac_charging": "Ładowanie AC",
+          "dc_charging": "Ładowanie DC",
+          "battery_calibration": "Kalibracja baterii aktywna"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Wyłączony",
+          "daily": "Dzienny",
+          "weekly": "Tygodniowy"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Zablokowany",
+          "off": "Wyłączony",
+          "accessory": "Akcesoria",
+          "on": "Włączony",
+          "start": "Rozruch"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Nieaktywne",
+          "not_active": "Nieaktywne",
+          "active": "Aktywne"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Odblokowany",
+          "locked_internal": "Zablokowany od środka",
+          "locked": "Zablokowany",
+          "partly_unlocked": "Częściowo odblokowany"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "Standardowy",
+          "instant": "Natychmiast",
+          "home": "Dom",
+          "work": "Praca",
+          "ac_dc_standard": "AC/DC standardowy",
+          "ac_dc_range_assist": "AC/DC standardowy z asystentem zasięgu",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynamiczny",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 zaplanowany",
+          "opportunity_charging": "AC/DC ładowanie okazjonalne",
+          "ac_timer": "Timer AC",
+          "iso_scheduled": "AC/DC ISO 15118-2 zaplanowany",
+          "ac_remote_schedule": "Zdalne planowanie AC",
+          "battery_calibration": "Kalibracja baterii"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Zielony",
+          "yellow": "Żółty",
+          "red": "Czerwony",
+          "orange": "Pomarańczowy",
+          "green_yellow": "Zielono-żółty"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Zamknięty",
+          "open": "Otwarty",
+          "open_lifting": "Otwarty unoszący",
+          "running": "W ruchu",
+          "anti_booming": "Pozycja cicha",
+          "intermediate_sliding": "Średnie przesuwanie",
+          "intermediate_lifting": "Średnie unoszenie",
+          "opening": "Otwieranie",
+          "closing": "Zamykanie",
+          "anti_booming_lifting": "Uchylony do pozycji cichej",
+          "intermediate": "Pozycja pośrednia",
+          "opening_lifting": "Otwieranie uchylenia",
+          "closing_lifting": "Zamykanie uchylenia"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Brak ostrzeżenia",
+          "soft_warning": "Łagodne ostrzeżenie",
+          "low_pressure": "Niskie ciśnienie",
+          "deflation": "Utrata powietrza"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Pozycja pośrednia",
+          "open": "Otwarte",
+          "closed": "Zamknięte",
+          "ventilating": "Wentylacja",
+          "intermediate_ventilating": "Pośrednia pozycja wentylacji",
+          "running": "W ruchu"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Pozycja pośrednia",
+          "open": "Otwarte",
+          "closed": "Zamknięte",
+          "ventilating": "Wentylacja",
+          "intermediate_ventilating": "Pośrednia pozycja wentylacji",
+          "running": "W ruchu"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Pozycja pośrednia",
+          "open": "Otwarte",
+          "closed": "Zamknięte",
+          "ventilating": "Wentylacja",
+          "intermediate_ventilating": "Pośrednia pozycja wentylacji",
+          "running": "W ruchu"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Pozycja pośrednia",
+          "open": "Otwarte",
+          "closed": "Zamknięte",
+          "ventilating": "Wentylacja",
+          "intermediate_ventilating": "Pośrednia pozycja wentylacji",
+          "running": "W ruchu"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Ładowanie aktywne"
+      },
+      "decklidstatus": {
+        "name": "Klapa bagażnika"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Zamek klapy bagażnika"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Ogrzewanie dodatkowe"
+      },
+      "precond": {
+        "name": "Klimatyzacja wstępna"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Rozpocznij klimatyzację wstępną"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Zatrzymaj klimatyzację wstępną"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Błysk świateł"
+      }
+    }
+  }
+}

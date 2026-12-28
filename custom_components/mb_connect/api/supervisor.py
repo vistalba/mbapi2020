@@ -40,7 +40,8 @@ PULL_AFTER = 2 * 60
 PULL_INTERVAL = 5 * 60
 MAX_PULL_INTERVAL = 60 * 60
 CONNECT_TIMEOUT = 15
-STOP_TIMEOUT = 10
+# A start waits until this time after the last handshake, so that repeated reloads do not cost one each
+START_GAP = 60
 
 
 class State(StrEnum):
@@ -177,10 +178,20 @@ class Supervisor:
 
     def start(self) -> None:
         """Start to connect in the background."""
+        last = self.budget.state.last_handshake
+        if last is not None and 0 <= (since := self._wall() - last) < START_GAP:
+            self._not_before = self._steady() + START_GAP - since
         self._tasks = [
             asyncio.create_task(self._run(), name="mb_connect connection"),
             asyncio.create_task(self._pull_loop(), name="mb_connect pull"),
         ]
+
+    def set_pause_hour(self, hour: int) -> None:
+        """Change the start of the planned pause. A running one stays as it is."""
+        if hour == self.pause_hour:
+            return
+        self.pause_hour = hour
+        self._pause_at = next_pause_start(self._wall(), hour, self.zone)
 
     async def async_stop(self) -> None:
         """Close the connection and end all tasks."""

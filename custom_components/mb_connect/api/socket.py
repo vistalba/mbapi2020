@@ -21,7 +21,7 @@ from aiohttp import (
 
 from .app_version import AppVersion
 from .errors import NotConnectedError, RateLimitedError, RequestError, TemporaryError
-from .regions import OS_NAME, OS_VERSION, RegionProfile
+from .regions import OS_NAME, RegionProfile
 from .util import to_int
 
 LOGGER = logging.getLogger(__name__)
@@ -153,7 +153,7 @@ class Connector:
                 "X-SessionId": self._session_id,
                 "X-TrackingId": str(uuid.uuid4()).upper(),
                 "ris-os-name": OS_NAME,
-                "ris-os-version": OS_VERSION,
+                "ris-os-version": self._profile.os_version,
                 "X-Locale": "de-DE",
             }
         )

@@ -1,0 +1,206 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "לא פעיל",
+          "normal_heating": "חימום רגיל",
+          "normal_ventilation": "אוורור רגיל",
+          "manual_heating": "חימום ידני",
+          "post_heating": "חימום נוסף",
+          "post_ventilation": "אוורור נוסף",
+          "auto_heating": "חימום אוטומטי"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "open": "פתוח",
+          "closed": "סגור",
+          "pressed": "מכסה לחוץ"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "פתוח",
+          "closed": "סגור",
+          "pressed": "מכסה לחוץ"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "מגבלת הספק טעינה"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "טוען",
+          "charging_ends": "הטעינה מסתיימת",
+          "charge_break": "הפסקת טעינה",
+          "unplugged": "לא מחובר",
+          "failure": "תקלה",
+          "slow": "טעינה איטית",
+          "fast": "טעינה מהירה",
+          "discharging": "פורק",
+          "not_charging": "לא טוען",
+          "slow_after_trip_target": "טעינה איטית לאחר הגעה ליעד נסיעה",
+          "charging_after_trip_target": "טעינה לאחר הגעה ליעד נסיעה",
+          "fast_after_trip_target": "טעינה מהירה לאחר הגעה ליעד נסיעה",
+          "connected": "מחובר",
+          "ac_charging": "טעינת AC",
+          "dc_charging": "טעינת DC",
+          "battery_calibration": "כיול סוללה פעיל"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "מושבת",
+          "daily": "יומי",
+          "weekly": "שבועי"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "נעול",
+          "off": "כבוי",
+          "accessory": "אביזרים",
+          "on": "פועל",
+          "start": "התנעה"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "לא פעיל",
+          "not_active": "לא פעיל",
+          "active": "פעיל"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "לא נעול",
+          "locked_internal": "נעול פנימית",
+          "locked": "נעול",
+          "partly_unlocked": "נעול חלקית"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "רגיל",
+          "instant": "מיידי",
+          "home": "בית",
+          "work": "עבודה",
+          "ac_dc_standard": "AC/DC רגיל",
+          "ac_dc_range_assist": "AC/DC רגיל עם סייען טווח",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 דינמי",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 מתוזמן",
+          "opportunity_charging": "טעינה מזדמנת AC/DC",
+          "ac_timer": "טיימר AC",
+          "iso_scheduled": "AC/DC ISO 15118-2 מתוזמן",
+          "ac_remote_schedule": "תזמון מרחוק AC",
+          "battery_calibration": "כיול סוללה"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "ירוק",
+          "yellow": "צהוב",
+          "red": "אדום",
+          "orange": "כתום",
+          "green_yellow": "ירוק/צהוב"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "סגור",
+          "open": "פתוח",
+          "open_lifting": "אוורור פתוח",
+          "running": "בתנועה",
+          "anti_booming": "נגד רעש",
+          "intermediate_sliding": "הזזה ביניים",
+          "intermediate_lifting": "הרמה ביניים",
+          "opening": "פותח",
+          "closing": "סוגר",
+          "anti_booming_lifting": "הרמה נגד רעש",
+          "intermediate": "מיקום ביניים",
+          "opening_lifting": "פתיחה בהרמה",
+          "closing_lifting": "סגירה בהרמה"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "ללא אזהרה",
+          "soft_warning": "אזהרה קלה",
+          "low_pressure": "לחץ נמוך",
+          "deflation": "נקר"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "מצב ביניים",
+          "open": "פתוח",
+          "closed": "סגור",
+          "ventilating": "אוורור",
+          "intermediate_ventilating": "מצב ביניים לאוורור",
+          "running": "בתנועה"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "מצב ביניים",
+          "open": "פתוח",
+          "closed": "סגור",
+          "ventilating": "אוורור",
+          "intermediate_ventilating": "מצב ביניים לאוורור",
+          "running": "בתנועה"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "מצב ביניים",
+          "open": "פתוח",
+          "closed": "סגור",
+          "ventilating": "אוורור",
+          "intermediate_ventilating": "מצב ביניים לאוורור",
+          "running": "בתנועה"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "מצב ביניים",
+          "open": "פתוח",
+          "closed": "סגור",
+          "ventilating": "אוורור",
+          "intermediate_ventilating": "מצב ביניים לאוורור",
+          "running": "בתנועה"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "טעינה פעילה"
+      },
+      "decklidstatus": {
+        "name": "מכסה תא מטען"
+      },
+      "doorlockstatusdecklid": {
+        "name": "נעילת מכסה תא מטען"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "חימום עזר"
+      },
+      "precond": {
+        "name": "מיזוג מראש"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "הפעלת מיזוג מראש"
+      },
+      "btn_preheat_stop_now": {
+        "name": "כיבוי מיזוג מראש"
+      },
+      "btn_sigpos_start_now": {
+        "name": "הבזקת אורות"
+      }
+    }
+  }
+}

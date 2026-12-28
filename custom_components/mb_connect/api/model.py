@@ -210,6 +210,8 @@ KEPT_WITHOUT_VALUE = frozenset(
         "chargingPowerRestriction",
         "chargingPredictionMaxSocRange",
         "endofchargetime",
+        "geofencing_event",
+        "geofencing_zone",
         "hvBatteryPrecondState",
         "max_soc",
         "nextDepartureTime",

@@ -1,0 +1,198 @@
+{
+  "entity": {
+    "sensor": {
+      "auxheatstatus": {
+        "state": {
+          "inactive": "Inactief",
+          "normal_heating": "Normaal verwarmen",
+          "normal_ventilation": "Normale ventilatie",
+          "manual_heating": "Handmatig verwarmen",
+          "post_heating": "Naverwarmen",
+          "post_ventilation": "Naventileren",
+          "auto_heating": "Automatisch verwarmen"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "closed": "Gesloten",
+          "pressed": "Klep ingedrukt"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "closed": "Gesloten",
+          "pressed": "Klep ingedrukt"
+        }
+      },
+      "chargingpowerecolimit": {
+        "name": "Laadvermogen Limiet"
+      },
+      "chargingstatus": {
+        "state": {
+          "charging": "Opladen",
+          "charging_ends": "Opladen beëindigd",
+          "charge_break": "Oplaadpauze",
+          "unplugged": "Losgekoppeld",
+          "failure": "Fout",
+          "slow": "Langzaam",
+          "fast": "Snel",
+          "discharging": "Ontladen",
+          "not_charging": "Niet aan het opladen",
+          "slow_after_trip_target": "Langzaam opladen na bereiken ritdoel",
+          "charging_after_trip_target": "Opladen na bereiken ritdoel",
+          "fast_after_trip_target": "Snel opladen na bereiken ritdoel",
+          "connected": "Verbonden",
+          "ac_charging": "AC opladen",
+          "dc_charging": "DC opladen",
+          "battery_calibration": "Batterijkalibratie actief"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "disabled": "Uitgeschakeld",
+          "daily": "Dagelijks",
+          "weekly": "Wekelijks"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "locked": "Vergrendeld",
+          "off": "Uit",
+          "accessory": "Accessoire",
+          "on": "Aan"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "not_active_selected": "Niet actief",
+          "not_active": "Niet actief",
+          "active": "Actief"
+        }
+      },
+      "lock": {
+        "state": {
+          "unlocked": "Ontgrendeld",
+          "locked_internal": "Intern vergrendeld",
+          "locked": "Vergrendeld",
+          "partly_unlocked": "Deels ontgrendeld"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "standard": "Standaard",
+          "instant": "Direct",
+          "home": "Thuis",
+          "work": "Werk",
+          "ac_dc_standard": "AC/DC standaard",
+          "ac_dc_range_assist": "AC/DC standaard met actieradiusassistent",
+          "v2x_iso_dynamic": "V2X ISO 15118-20 dynamisch",
+          "v2x_iso_scheduled": "V2X ISO 15118-20 gepland",
+          "opportunity_charging": "AC/DC gelegenheidsladen",
+          "ac_timer": "AC-timer",
+          "iso_scheduled": "AC/DC ISO 15118-2 gepland",
+          "ac_remote_schedule": "AC-planning op afstand",
+          "battery_calibration": "Batterijkalibratie"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "green": "Groen",
+          "yellow": "Geel",
+          "red": "Rood",
+          "orange": "Oranje",
+          "green_yellow": "Groen/geel"
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "closed": "Gesloten",
+          "open_lifting": "Open gekanteld",
+          "running": "In beweging",
+          "anti_booming": "Anti-dreunstand",
+          "intermediate_sliding": "Tussenpositie schuifstand",
+          "intermediate_lifting": "Tussenpositie kantelstand",
+          "opening": "Aan het openen",
+          "closing": "Aan het sluiten",
+          "anti_booming_lifting": "Anti-dreunstand kantelstand",
+          "intermediate": "Tussenpositie",
+          "opening_lifting": "Openen kantelstand",
+          "closing_lifting": "Sluiten kantelstand"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "no_warning": "Geen waarschuwing",
+          "soft_warning": "Zachte waarschuwing",
+          "low_pressure": "Lage druk",
+          "deflation": "Lekkage"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "intermediate": "Tussenpositie",
+          "closed": "Gesloten",
+          "ventilating": "Ventileren",
+          "intermediate_ventilating": "Tussenpositie ventileren",
+          "running": "In beweging"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "intermediate": "Tussenpositie",
+          "closed": "Gesloten",
+          "ventilating": "Ventileren",
+          "intermediate_ventilating": "Tussenpositie ventileren",
+          "running": "In beweging"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "intermediate": "Tussenpositie",
+          "closed": "Gesloten",
+          "ventilating": "Ventileren",
+          "intermediate_ventilating": "Tussenpositie ventileren",
+          "running": "In beweging"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "intermediate": "Tussenpositie",
+          "closed": "Gesloten",
+          "ventilating": "Ventileren",
+          "intermediate_ventilating": "Tussenpositie ventileren",
+          "running": "In beweging"
+        }
+      }
+    },
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Opladen actief"
+      },
+      "decklidstatus": {
+        "name": "Bagageklep"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Bagageklepslot"
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Hulpverwarming"
+      },
+      "precond": {
+        "name": "Voorverwarming klimaatregeling"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Voorverwarming starten"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Voorverwarming stoppen"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Lichtsignaal knipperen"
+      }
+    }
+  }
+}
