@@ -43,6 +43,8 @@ class RegionProfile:
     rest_user_agent: str = APP_USER_AGENT
     socket_user_agent: str = APP_USER_AGENT
     socket_headers: dict[str, str] = field(default_factory=dict)
+    # The app offers compression. The HTTP library has to do it, or it could not read the answers
+    socket_compression: bool = False
     code_login: bool = False
 
     @property
@@ -86,8 +88,8 @@ REGIONS: dict[Region, RegionProfile] = {
         socket_headers={
             "X-Locale": "en-US",
             "Accept-Encoding": "gzip",
-            "Sec-WebSocket-Extensions": "permessage-deflate",
         },
+        socket_compression=True,
     ),
     Region.ASIA_PACIFIC: RegionProfile(
         region=Region.ASIA_PACIFIC,

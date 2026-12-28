@@ -278,7 +278,13 @@ def _distance(
 
 
 def _percent(
-    key: str, attribute: str, *, display: bool = False, extra: tuple[str, ...] = (), diagnostic: bool = False
+    key: str,
+    attribute: str,
+    *,
+    device_class: SensorDeviceClass | None = None,
+    display: bool = False,
+    extra: tuple[str, ...] = (),
+    diagnostic: bool = False,
 ) -> MercedesSensorDescription:
     """Return the description of a sensor with a percentage."""
     return MercedesSensorDescription(
@@ -286,6 +292,7 @@ def _percent(
         translation_key=key,
         attribute=attribute,
         display=display,
+        device_class=device_class,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
         suggested_display_precision=0,
@@ -392,7 +399,12 @@ def _number(value: Any) -> float | None:
 
 SENSORS = (
     # Charging and battery
-    _percent("soc", "soc", extra=("maxSoc", "maxSocLowerLimit", "selectedChargeProgram")),
+    _percent(
+        "soc",
+        "soc",
+        device_class=SensorDeviceClass.BATTERY,
+        extra=("maxSoc", "maxSocLowerLimit", "selectedChargeProgram"),
+    ),
     _percent("max_soc", "max_soc", extra=("selectedChargeProgram",)),
     MercedesSensorDescription(
         key="chargingpowerkw",
@@ -853,6 +865,9 @@ class MercedesSensor(MercedesEntity, SensorEntity):
             return description.convert(value)
         if description.native_unit_of_measurement is not None:
             return _number(value)
+        if description.display:
+            # Without the text only a number remains that nobody understands
+            value = attribute.display
         return str(value) if value not in (None, "") else None
 
     @property

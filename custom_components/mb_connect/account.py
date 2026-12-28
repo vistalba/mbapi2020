@@ -95,9 +95,9 @@ class Account:
         self.supervisor: Supervisor
         self.charging: ChargingSessions
 
-        # Every identifier of a vehicle, in capital letters
         # Device of the account
         self.device_id = ""
+        # Every identifier of a vehicle, in capital letters
         self._identifiers: dict[str, str] = {}
         self._other_vehicles = False
         self._missing: set[str] = set()
@@ -202,7 +202,7 @@ class Account:
             on_reset=self.records.note_reset,
         )
         for name in lost:
-            LOGGER.warning("The stored %s could not be read, they start again", name)
+            LOGGER.warning("The stored data (%s) could not be read and starts again", name)
             self.records.note_loss(name)
         if "state" in lost:
             self.budget.assume_used_hour()

@@ -357,7 +357,6 @@ class Supervisor:
         """Start a new session after the old one was lost, False if that is not possible now."""
         if not self.has_password:
             self._require_sign_in(self._lost_reason)
-            return False
         if self.budget.can_login():
             await self._renew("session_lost")
             return not self._sign_in_lost

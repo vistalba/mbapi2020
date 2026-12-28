@@ -208,9 +208,6 @@
       "smartchargingstrategy": {
         "default": "mdi:strategy"
       },
-      "soc": {
-        "default": "mdi:car-battery"
-      },
       "starterbatterystate": {
         "default": "mdi:car-battery"
       },

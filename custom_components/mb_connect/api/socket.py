@@ -165,6 +165,7 @@ class Connector:
                     autoping=False,
                     max_msg_size=MAX_MESSAGE_SIZE,
                     timeout=ClientWSTimeout(ws_close=CLOSE_TIMEOUT),
+                    compress=15 if self._profile.socket_compression else 0,
                 )
         except WSServerHandshakeError as err:
             raise _handshake_error(err.status, err.headers or {}) from None

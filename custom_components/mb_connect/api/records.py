@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from itertools import pairwise
+import math
 import secrets
 from statistics import median
 import time
@@ -95,7 +96,7 @@ class Records:
         joined: dict[str, Any] = {"info": new.get("info", old.get("info", {}))}
         for name in LISTS:
             newer = new.get(name, [])
-            first = newer[0]["time"] if newer else float("inf")
+            first = newer[0]["time"] if newer else math.inf
             joined[name] = [record for record in old.get(name, []) if record["time"] < first] + list(newer)
         joined["hourly"] = {**old.get("hourly", {}), **new.get("hourly", {})}
         return joined

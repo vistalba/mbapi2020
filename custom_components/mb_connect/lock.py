@@ -66,8 +66,11 @@ class MercedesLock(ControlEntity[bool], LockEntity):
 
     @property
     def code_format(self) -> str | None:
-        """Return the form of the PIN, if it is not stored."""
-        return None if self.coordinator.account.pin else r"^\d{4}$"
+        """Return the form of the PIN, if it is not stored.
+
+        Home Assistant uses it for all actions, but locking needs no PIN. So it can also be empty.
+        """
+        return None if self.coordinator.account.pin else r"^(\d{4})?$"
 
     async def async_lock(self, **kwargs: Any) -> None:
         """Lock the vehicle. It needs no PIN."""

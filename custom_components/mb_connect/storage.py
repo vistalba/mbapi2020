@@ -60,9 +60,13 @@ class EntryStorage:
         if recent is None and history is None:
             return None
         history = history or {}
-        self._history_until = float(history.get("until", 0.0))
-        self._history_saved = float(history.get("saved", 0.0))
-        return Records.join(history.get("records", {}), recent or {})
+        try:
+            joined = Records.join(history.get("records", {}), recent or {})
+            self._history_until = float(history.get("until", 0.0))
+            self._history_saved = float(history.get("saved", 0.0))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return None
+        return joined
 
     # Storing
 
