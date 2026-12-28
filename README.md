@@ -38,8 +38,8 @@ Only Europe is in use so far. The other regions follow mbapi2020, but nobody has
 
 ## Installation
 
-1. Copy the folder `custom_components/mb_connect` of this branch to the folder `custom_components` of your Home Assistant
-   configuration.
+1. Copy the folder `custom_components/mb_connect` of this branch to the folder `custom_components` of your
+   Home Assistant configuration.
 2. Restart Home Assistant.
 3. Open **Settings > Devices & services > Add integration** and search for **Mercedes-Benz Connect**.
 4. Select the region and sign in.

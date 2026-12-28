@@ -1,6 +1,7 @@
 {
   "domain": "mb_connect",
   "name": "Mercedes-Benz Connect",
+  "categories": ["vehicles_transport.cars_evs"],
   "codeowners": ["@vistalba"],
   "config_flow": true,
   "dependencies": ["http"],
