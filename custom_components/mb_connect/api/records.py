@@ -306,11 +306,13 @@ class Records:
         block["duration"] = round(now - block["time"])
         if attempts := block.get("attempts"):
             attempts[-1]["status"] = 101
+        # Only a login right before this attempt can be the reason. With another refusal in between it is not
+        last_refusal = attempts[-2]["time"] if attempts and len(attempts) > 1 else block["time"]
         logins = [login for login in block.get("logins", []) if login["result"] == "ok"]
-        since_attempt = now - attempts[-2]["time"] if attempts and len(attempts) > 1 else now - block["time"]
-        if logins and budget.state.session.label != block["session"]:
+        last_contact = max((record["end"] for record in self.connections if "end" in record), default=block["time"])
+        if logins and logins[-1]["time"] >= last_refusal:
             block["ended_by"] = "login"
-        elif since_attempt >= RESET_HOURS * HOUR:
+        elif now - last_contact >= RESET_HOURS * HOUR:
             block["ended_by"] = "pause"
         else:
             block["ended_by"] = "midnight" if now % DAY < HOUR else "time"

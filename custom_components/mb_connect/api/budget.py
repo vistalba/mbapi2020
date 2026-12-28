@@ -131,12 +131,13 @@ class Budget:
         steady: Callable[[], float] = time.monotonic,
         on_change: Callable[[], None] | None = None,
         on_session: Callable[[Session], None] | None = None,
-        on_reset: Callable[[str], None] | None = None,
+        on_reset: Callable[[str, int], None] | None = None,
     ) -> None:
         """Initialize.
 
         wall is the clock of the system, steady one that never jumps. on_change is called when the state has
-        to be stored at once, on_session with a session that has ended, on_reset with the reason.
+        to be stored at once, on_session with a session that has ended, on_reset with the reason and
+        the old count.
         """
         self._wall = wall
         self._steady = steady
@@ -312,7 +313,7 @@ class Budget:
             # The new session may try at once
             self.state.block.next_attempt = now
         if self._on_reset is not None:
-            self._on_reset("login")
+            self._on_reset("login", len(old.hours))
         self._changed()
         return self.state.session
 
@@ -338,7 +339,7 @@ class Budget:
         now = self._wall()
         until = now + PAUSE_DURATION
         if planned is not None and planned - now <= PAUSE_PLAN_WINDOW:
-            until = planned + PAUSE_DURATION
+            until = max(until, planned + PAUSE_DURATION)
         self.state.pause_until = max(until, self.state.pause_until or 0.0)
         self.state.pause_reason = reason
         self._changed()
@@ -357,9 +358,10 @@ class Budget:
             return
         full_hours = int(self._wall() // HOUR) - int(contact // HOUR) - 1
         if full_hours >= RESET_HOURS and self.gap >= RESET_HOURS * HOUR:
+            used = self.used
             self.state.session.hours.clear()
             if self._on_reset is not None:
-                self._on_reset("gap")
+                self._on_reset("gap", used)
             self._changed()
 
     def _changed(self) -> None:
