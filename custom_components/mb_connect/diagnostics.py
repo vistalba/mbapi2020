@@ -54,6 +54,12 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Mercede
             "options": options | {CONF_EXCLUDED_VEHICLES: len(entry.options.get(CONF_EXCLUDED_VEHICLES, []))},
             "password_stored": CONF_PASSWORD in entry.data,
             "vehicles": [_describe(vehicle.vehicle) for vehicle in account.vehicles.values()] if account else [],
+            "unassigned_vehicles": [
+                {"vin": mask_vin(vin), "since": vehicle.since.isoformat()}
+                for vin, vehicle in account.unassigned.items()
+            ]
+            if account
+            else [],
             "records": records.export(),
         }
     )

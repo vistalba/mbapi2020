@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Coroutine, Iterable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 import time
@@ -54,7 +55,7 @@ from .const import (
 )
 from .coordinator import AccountCoordinator, VehicleCoordinator
 from .recording import Recorder
-from .repairs import async_update_issues
+from .repairs import async_delete_unassigned_issue, async_update_issues
 from .sign_in import create_login_session, merge_attempts, take_attempts
 from .storage import EntryStorage
 
@@ -65,7 +66,7 @@ UNAVAILABLE_AFTER = 30 * 60
 CHECK_INTERVAL = timedelta(minutes=1)
 VEHICLES_INTERVAL = 12 * 3600
 VEHICLES_DELAY = 10
-# A vehicle is removed if the second check does not find it either
+# A vehicle counts as unassigned if the second check does not find it either
 CONFIRM_DELAY = 10 * 60
 CAPABILITIES_DELAY = 5
 GEOFENCING_INTERVAL = 5 * 60
@@ -73,6 +74,16 @@ GEOFENCING_EMPTY_ANSWERS = 3
 SLOW_INTERVAL = 24 * 3600
 
 type MercedesConfigEntry = ConfigEntry[Account]
+
+
+@dataclass(frozen=True, slots=True)
+class Unassigned:
+    """A vehicle that the account does not have any more, until the user decides about its device."""
+
+    device_id: str
+    since: datetime
+    # Missing if the vehicle was already unassigned at the start
+    coordinator: VehicleCoordinator | None
 
 
 class Account:
@@ -85,6 +96,7 @@ class Account:
         self.storage = EntryStorage(hass, entry.entry_id)
         self.coordinator = AccountCoordinator(hass, entry)
         self.vehicles: dict[str, VehicleCoordinator] = {}
+        self.unassigned: dict[str, Unassigned] = {}
         self.recorder = Recorder(hass, entry.entry_id)
         # Set in async_setup, after the storage is read
         self.records: Records
@@ -138,7 +150,7 @@ class Account:
         """Take over changed options. None of them needs a new connection."""
         self.supervisor.set_pause_hour(int(self.entry.options.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR)))
         self.recorder.set_enabled(bool(self.entry.options.get(CONF_RECORDING, False)))
-        for vin in [vin for vin in self.vehicles if vin in self.excluded]:
+        for vin in [vin for vin in (*self.vehicles, *self.unassigned) if vin.upper() in self.excluded]:
             self._remove_vehicle(vin)
         self._next_vehicles = 0.0
         self._run(self._async_minute(), "check")
@@ -336,7 +348,7 @@ class Account:
         for update in inbound.vehicles:
             if (vehicle := self._find(update.vin)) is not None:
                 vehicle.async_apply(update.attributes, full=update.full, source=Source.PUSH, unknown=update.unknown)
-            elif update.vin.upper() not in self.excluded and not self._other_vehicles:
+            elif self._is_new(update.vin):
                 LOGGER.debug("Values of an unknown vehicle received")
                 self._later("vehicles", VEHICLES_DELAY, self._async_load_vehicles)
         for command in inbound.commands:
@@ -414,6 +426,11 @@ class Account:
         """Return the vehicle with an identifier."""
         return self.vehicles.get(self._identifiers.get(vin.upper(), ""))
 
+    def _is_new(self, vin: str) -> bool:
+        """Return whether values of a vehicle are a reason to request the vehicles again."""
+        known = self._identifiers.get(vin.upper(), vin)
+        return vin.upper() not in self.excluded and known not in self.unassigned and not self._other_vehicles
+
     @callback
     def async_listen_extended(self, listener: Callable[[VehicleCoordinator], None]) -> None:
         """Call the listener for each vehicle that is new or has new values or features."""
@@ -442,6 +459,8 @@ class Account:
             self._other_vehicles = len(wanted) != len(found)
 
             new = []
+            for vin in set(found) & set(self.unassigned):
+                self._assign_again(vin)
             for vin, details in wanted.items():
                 if vin in self.vehicles:
                     self._describe(self.vehicles[vin].vehicle, details)
@@ -457,7 +476,7 @@ class Account:
             await self._async_load_capabilities(new)
             for coordinator in new:
                 self._add_vehicle(coordinator, initial=initial)
-            self._check_missing(set(wanted) & set(self.vehicles))
+            self._check_missing(set(found))
             self._next_vehicles = time.monotonic() + VEHICLES_INTERVAL
         if new and not initial:
             await self._async_pull()
@@ -473,9 +492,10 @@ class Account:
         vehicle.fin = str(details.get("fin") or "")
 
     def _provided_elsewhere(self, vin: str) -> bool:
-        """Return whether another account already has the vehicle."""
+        """Return whether another account already has the vehicle, or still has its entities."""
         return any(
             vin in entry.runtime_data.vehicles
+            or ((lost := entry.runtime_data.unassigned.get(vin)) is not None and lost.coordinator is not None)
             for entry in self.hass.config_entries.async_loaded_entries(DOMAIN)
             if entry.entry_id != self.entry.entry_id
         )
@@ -493,24 +513,73 @@ class Account:
             self.async_vehicle_extended(coordinator)
 
     @callback
-    def _check_missing(self, present: set[str]) -> None:
-        """Remove the vehicles that two checks in a row did not find. Devices of an earlier run count as well."""
-        devices = dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
-        known = {identifier for device in devices for domain, identifier in device.identifiers if domain == DOMAIN}
-        missing = (known | set(self.vehicles)) - present - {self.entry.entry_id}
+    def _check_missing(self, listed: set[str]) -> None:
+        """Find the vehicles that two checks in a row did not list. Devices of an earlier run count as well."""
+        devices = {
+            identifier: device
+            for device in dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
+            for domain, identifier in device.identifiers
+            if domain == DOMAIN and identifier != self.entry.entry_id
+        }
+        for vin, device in devices.items():
+            if vin.upper() in self.excluded:
+                self._remove_vehicle(vin)
+            elif vin in listed:
+                # It can be left from the time before a restart
+                async_delete_unassigned_issue(self.hass, self.entry.entry_id, device.id)
+        missing = {
+            vin
+            for vin in set(devices) | set(self.vehicles)
+            if vin not in listed and vin not in self.unassigned and vin.upper() not in self.excluded
+        }
         for vin in missing & self._missing:
-            LOGGER.info("Vehicle %s does not belong to the account any more, it is removed", mask_vin(vin))
-            self._remove_vehicle(vin)
+            LOGGER.warning("Vehicle %s does not belong to the account any more", mask_vin(vin))
+            coordinator = self.vehicles.pop(vin, None)
+            device_id = devices[vin].id if vin in devices else ""
+            self.unassigned[vin] = Unassigned(device_id, dt_util.utcnow(), coordinator)
+            if coordinator is not None:
+                coordinator.async_update_listeners()
         self._missing = missing - self._missing
+        async_update_issues(self)
         if self._missing:
             self._later("vehicles", CONFIRM_DELAY, self._async_load_vehicles)
+
+    @callback
+    def _assign_again(self, vin: str) -> None:
+        """Go on with a vehicle that is back. Its entities still exist, unless it was missing at the start."""
+        vehicle = self.unassigned.pop(vin)
+        async_delete_unassigned_issue(self.hass, self.entry.entry_id, vehicle.device_id)
+        if vehicle.coordinator is not None and vin.upper() not in self.excluded:
+            LOGGER.info("Vehicle %s belongs to the account again", mask_vin(vin))
+            self.vehicles[vin] = vehicle.coordinator
+            vehicle.coordinator.async_update_listeners()
+
+    @callback
+    def async_delete_unassigned(self, vin: str) -> None:
+        """Delete the device of an unassigned vehicle."""
+        self._remove_vehicle(vin)
+        for entry in self.hass.config_entries.async_loaded_entries(DOMAIN):
+            # Another account can have the vehicle and take over now
+            entry.runtime_data.async_request_vehicles()
+
+    @callback
+    def async_request_vehicles(self) -> None:
+        """Compare the vehicles with the next check."""
+        self._next_vehicles = 0.0
+
+    @callback
+    def async_device_removed(self, vin: str) -> None:
+        """Forget an unassigned vehicle whose device is gone."""
+        if (vehicle := self.unassigned.pop(vin, None)) is not None:
+            async_delete_unassigned_issue(self.hass, self.entry.entry_id, vehicle.device_id)
+        self._identifiers = {name: known for name, known in self._identifiers.items() if known != vin}
+        self.charging.remove(vin)
 
     @callback
     def _remove_vehicle(self, vin: str) -> None:
         """Remove a vehicle with its device and entities."""
         self.vehicles.pop(vin, None)
-        self._identifiers = {name: known for name, known in self._identifiers.items() if known != vin}
-        self.charging.remove(vin)
+        self.async_device_removed(vin)
         registry = dr.async_get(self.hass)
         if (device := registry.async_get_device_by_identifier((DOMAIN, vin), self.entry.entry_id)) is not None:
             registry.async_remove_device(device.id)
@@ -562,7 +631,7 @@ class Account:
             self._next_vehicles = time.monotonic() + 3600
             await self._async_load_vehicles()
         identifiers = {name: vin for name, vin in self._identifiers.items() if vin in self.vehicles}
-        only_one = len(self.vehicles) == 1 and not self._other_vehicles
+        only_one = len(self.vehicles) == 1 and not self._other_vehicles and not self.unassigned
         if await self.charging.async_update(dt_util.utcnow(), identifiers, only_one=only_one):
             self.storage.async_state_changed()
             for vehicle in self.vehicles.values():

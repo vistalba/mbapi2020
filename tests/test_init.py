@@ -129,26 +129,17 @@ async def test_setup_after_refused_connection(hass: HomeAssistant, server: Merce
     assert account.records.blocks[0]["service"] == "websocket"
 
 
-async def test_new_and_removed_vehicle(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
-    """A new vehicle appears. A vehicle disappears after the second check without it."""
+async def test_new_vehicle(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """A new vehicle appears, and its device cannot be deleted."""
     entry = await add_entry()
     account = entry.runtime_data
     server.vehicles[SECOND] = dict(server.vehicles[VIN])
     await account._async_load_vehicles()
     await hass.async_block_till_done()
     assert set(account.vehicles) == {VIN, SECOND}
-    registry = dr.async_get(hass)
-    device = registry.async_get_device_by_identifier((DOMAIN, SECOND), entry.entry_id)
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, SECOND), entry.entry_id)
     assert device is not None
     assert not await async_remove_config_entry_device(hass, entry, device)
-
-    del server.vehicles[SECOND]
-    await account._async_load_vehicles()
-    assert SECOND in account.vehicles
-    await account._async_load_vehicles()
-    await hass.async_block_till_done()
-    assert set(account.vehicles) == {VIN}
-    assert registry.async_get_device_by_identifier((DOMAIN, SECOND), entry.entry_id) is None
 
 
 async def test_vehicle_of_another_account(

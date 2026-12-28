@@ -10,7 +10,7 @@ from homeassistant.helpers.typing import ConfigType
 from .account import Account, MercedesConfigEntry
 from .const import DOMAIN, PLATFORMS
 from .recording import async_remove_recording
-from .repairs import async_delete_issues
+from .repairs import async_delete_issues, async_delete_unassigned_issue
 from .services import async_setup_services
 from .storage import EntryStorage
 
@@ -54,14 +54,21 @@ async def async_remove_config_entry_device(
     """Allow to delete the device of a vehicle that is not in the account any more."""
     account = entry.runtime_data
     known = {(DOMAIN, entry.entry_id), *((DOMAIN, vin) for vin in account.vehicles)}
-    return known.isdisjoint(device.identifiers)
+    if not known.isdisjoint(device.identifiers):
+        return False
+    for domain, identifier in device.identifiers:
+        if domain == DOMAIN:
+            account.async_device_removed(identifier)
+    # The issue can be left from the time before a restart
+    async_delete_unassigned_issue(hass, entry.entry_id, device.id)
+    return True
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: MercedesConfigEntry) -> None:
     """Delete everything that was stored for an account."""
     await EntryStorage(hass, entry.entry_id).async_remove()
     await async_remove_recording(hass, entry.entry_id)
-    async_delete_issues(hass, entry.entry_id)
+    async_delete_issues(hass, entry.entry_id, unassigned=True)
 
 
 async def _async_options_changed(hass: HomeAssistant, entry: MercedesConfigEntry) -> None:

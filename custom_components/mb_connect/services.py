@@ -154,7 +154,7 @@ def _get_vehicle(call: ServiceCall) -> VehicleCoordinator:
     vehicles: dict[str, VehicleCoordinator] = entry.runtime_data.vehicles
     vehicle = next((vehicle for vin, vehicle in vehicles.items() if vin in vins), None)
     if vehicle is None:
-        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="device_not_found")
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="vehicle_unassigned")
     return vehicle
 
 

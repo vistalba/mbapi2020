@@ -126,6 +126,8 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
 
         A failure is raised. Without a final state the last reported one is returned.
         """
+        if self.vin not in self.account.vehicles:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="vehicle_unassigned")
         try:
             command = commands.build(
                 name,

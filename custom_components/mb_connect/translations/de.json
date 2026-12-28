@@ -823,6 +823,9 @@
     },
     "unknown_signal": {
       "message": "Diese Art von Signal gibt es nicht."
+    },
+    "vehicle_unassigned": {
+      "message": "Dieses Fahrzeug gehört nicht mehr zum Konto."
     }
   },
   "issues": {
@@ -837,6 +840,30 @@
     "app_version_refused": {
       "title": "Mercedes-Benz verlangt eine neuere App-Version",
       "description": "Mercedes-Benz akzeptiert die App-Version nicht, welche die Integration für {account} verwendet, und es wurde keine neuere gefunden. Aktualisiere die Integration. Falls es kein Update gibt, eröffne ein Issue."
+    },
+    "vehicle_unassigned": {
+      "title": "{name} gehört nicht mehr zum Konto",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} gehört nicht mehr zum Konto",
+            "description": "Das Mercedes-Benz-Konto {account} hat das Fahrzeug {name} nicht mehr. Das passiert, wenn der Zugriff in der Mercedes-Benz-App entfernt wurde, zum Beispiel durch den Hauptnutzer.\n\nDie Entitäten des Fahrzeugs sind nicht verfügbar. Namen, Verlauf und Automationen bleiben erhalten.\n\n- **Das Fahrzeug soll wieder funktionieren:** Gib dem Konto in der App Zugriff und schliesse diesen Dialog. Die Meldung verschwindet von selbst, spätestens nach 12 Stunden oder nach dem Neuladen der Integration.\n- **Du brauchst das Fahrzeug nicht mehr:** Lösche das Gerät.\n- **Du willst das Gerät behalten:** Ignoriere die Meldung.",
+            "menu_options": {
+              "delete": "Gerät und Entitäten löschen",
+              "keep": "Meldung ignorieren und Gerät behalten"
+            }
+          },
+          "delete": {
+            "title": "{name} löschen",
+            "description": "Das Gerät {name} und seine Entitäten werden aus Home Assistant gelöscht. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "abort": {
+          "device_kept": "Die Meldung wird ignoriert, das Gerät bleibt.",
+          "vehicle_is_back": "Das Fahrzeug gehört wieder zum Konto, oder sein Gerät ist schon gelöscht. Es wurde nichts geändert.",
+          "account_not_loaded": "Das Konto ist nicht geladen oder wurde gerade erst gestartet. Versuche es in einigen Minuten nochmals."
+        }
+      }
     }
   },
   "services": {

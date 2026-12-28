@@ -99,7 +99,8 @@ class MercedesEntity(CoordinatorEntity[VehicleCoordinator]):
     @property
     def available(self) -> bool:
         """Return whether the values are current."""
-        return self.coordinator.account.is_available
+        account = self.coordinator.account
+        return account.is_available and self.coordinator.vin in account.vehicles
 
     def _extra(self, keys: Sequence[str]) -> dict[str, Any] | None:
         """Return the valid values of further attributes."""

@@ -823,6 +823,9 @@
     },
     "unknown_signal": {
       "message": "This kind of signal does not exist."
+    },
+    "vehicle_unassigned": {
+      "message": "This vehicle does not belong to the account any more."
     }
   },
   "issues": {
@@ -837,6 +840,30 @@
     "app_version_refused": {
       "title": "Mercedes-Benz requires a newer app version",
       "description": "Mercedes-Benz does not accept the app version that the integration uses for {account}, and no newer one was found. Update the integration. If there is no update, open an issue."
+    },
+    "vehicle_unassigned": {
+      "title": "{name} does not belong to the account any more",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} does not belong to the account any more",
+            "description": "The Mercedes-Benz account {account} does not have the vehicle {name} any more. This happens when the access was removed in the Mercedes-Benz app, for example by the main user.\n\nThe entities of the vehicle are unavailable. Their names, history and automations are kept.\n\n- **The vehicle should work again:** give the account access in the app and close this dialog. The issue disappears by itself, at the latest after 12 hours or a reload of the integration.\n- **You do not need the vehicle any more:** delete the device.\n- **You want to keep the device:** ignore the issue.",
+            "menu_options": {
+              "delete": "Delete the device and its entities",
+              "keep": "Ignore the issue and keep the device"
+            }
+          },
+          "delete": {
+            "title": "Delete {name}",
+            "description": "The device {name} and its entities are deleted from Home Assistant. This cannot be undone."
+          }
+        },
+        "abort": {
+          "device_kept": "The issue is ignored, the device stays.",
+          "vehicle_is_back": "The vehicle belongs to the account again, or its device is already deleted. Nothing was changed.",
+          "account_not_loaded": "The account is not loaded or was just started. Try again in some minutes."
+        }
+      }
     }
   },
   "services": {
