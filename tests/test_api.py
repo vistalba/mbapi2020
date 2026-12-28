@@ -10,7 +10,7 @@ from typing import Any
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from aiohttp import ClientSession
+from aiohttp import ClientError, ClientSession, WSMessage, WSMsgType
 from google.protobuf.json_format import ParseDict
 import pytest
 
@@ -30,7 +30,7 @@ from custom_components.mb_connect.api.model import Vehicle
 from custom_components.mb_connect.api.normalize import normalize_status
 from custom_components.mb_connect.api.regions import REGIONS, Region
 from custom_components.mb_connect.api.rest import Rest
-from custom_components.mb_connect.api.socket import Alive, Closed, Connector, HandshakeRefusedError
+from custom_components.mb_connect.api.socket import Alive, Closed, Connection, Connector, HandshakeRefusedError
 from custom_components.mb_connect.api.util import json_structure, mask_text, mask_vin, parse_time, to_int
 from custom_components.mb_connect.charging import ChargingSessions, parse_vehicles
 
@@ -721,3 +721,73 @@ def test_charging_values_in_unusual_forms() -> None:
     prediction = {"charging_prediction_soc": {"predicted_electrical_energy_range": 300}}
     vehicle.apply({"chargingPredictionMaxSoc": prediction}, full=False, source=Source.PUSH, now=NOW)
     assert vehicle.get("chargingPredictionMaxSocRange").unit == "KILOMETERS"
+
+
+async def test_broken_socket(api: Api) -> None:
+    """An error of the library ends the connection, it never gets out."""
+
+    class _Socket:
+        """Socket that fails."""
+
+        close_code = 1006
+
+        def __init__(self, *results: Any) -> None:
+            """Initialize."""
+            self.results = list(results)
+
+        async def receive(self) -> Any:
+            """Return the next result."""
+            result = self.results.pop(0)
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+        async def _fail(self, *_args: Any) -> None:
+            """Fail."""
+            raise ClientError
+
+        ping = close = send_bytes = _fail
+
+    messages = (ClientError(), WSMessage(WSMsgType.ERROR, ValueError(), None), WSMessage(WSMsgType.CLOSED, None, None))
+    connection = Connection(_Socket(*messages))  # type: ignore[arg-type]
+    assert await connection.receive(1) == Closed(None, "ClientError", "network")
+    assert await connection.receive(1) == Closed(1006, "ValueError", "network")
+    assert await connection.receive(1) == Closed(1006, "", "network")
+    await connection.ping()
+    await connection.close()
+    with pytest.raises(NotConnectedError):
+        await connection.send(b"x")
+
+
+async def test_images_and_android(server: MercedesServer, api: Api) -> None:
+    """A service without images says so, and the second profile is optional."""
+    with patch.object(Rest, "_request", return_value=b"nothing"), pytest.raises(RequestError):
+        await api.rest.async_get_images(VIN)
+    request = api.rest._request
+
+    async def _request(*args: Any, system: str | None = None, **kwargs: Any) -> bytes:
+        """Refuse the second profile."""
+        if system is not None:
+            raise RequestError("x")
+        return await request(*args, **kwargs)
+
+    with patch.object(api.rest, "_request", _request):
+        for _ in range(3):
+            assert (await api.rest.async_get_status(VIN)).fin_or_vin == VIN
+    server.answers["vehicleattributes"] = (404, {})
+    with pytest.raises(RequestError):
+        await api.rest.async_get_status(VIN)
+
+
+async def test_app_version_without_answers(server: MercedesServer, api: Api) -> None:
+    """Without a usable answer the version stays."""
+    version = api.app_version
+    version._checked = None
+    assert await asyncio.gather(version.async_refresh(api.http), version.async_refresh(api.http)) == [False, False]
+    assert server.requests["GET /v1/config"] <= 2
+    assert await version._get_store_version(api.http, None) is None
+    server.answers["/v1/config"] = (500, {})
+    assert not await version.async_refresh(api.http, force=True)
+    version.note_date(None)
+    await server.stop()
+    assert not await version.async_refresh(api.http, force=True)

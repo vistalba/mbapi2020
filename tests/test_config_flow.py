@@ -215,6 +215,9 @@ async def test_setup_china(hass: HomeAssistant, server: MercedesServer) -> None:
     assert server.requests["POST /v1/login"] == 1
     assert (await _solve(result))[0] == 404
 
+    # The dialog in the browser asks for the next form
+    result = await hass.config_entries.flow.async_configure(result["flow_id"])
+    assert (result["type"], result["step_id"]) == (FlowResultType.FORM, "code")
     result = await submit({CONF_CODE: "000000"})
     assert result["errors"] == {"base": "invalid_code"}
     result = await submit({CONF_CODE: server.code})

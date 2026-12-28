@@ -208,8 +208,9 @@ async def test_repair_issues(hass: HomeAssistant, add_entry: AddEntry) -> None:
     assert not _issues()
 
 
+@pytest.mark.parametrize("content", ['{"budget": 7, "token": 5}', '{"budget": 7, "hourly": {"x": 5}}'])
 async def test_broken_storage(
-    hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry, caplog: pytest.LogCaptureFixture
+    hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry, caplog: pytest.LogCaptureFixture, content: str
 ) -> None:
     """A damaged file does not stop the integration. An hour counts as used, because nobody knows better."""
     entry = await add_entry()
@@ -218,7 +219,7 @@ async def test_broken_storage(
     def _damage() -> None:
         """Write nonsense."""
         for path in Path(hass.config.path(".storage")).glob(f"{DOMAIN}*"):
-            path.write_text('{"version": 1, "minor_version": 1, "key": "x", "data": {"budget": 7, "token": 5}}')
+            path.write_text(f'{{"version": 1, "minor_version": 1, "key": "x", "data": {content}}}')
 
     await hass.async_add_executor_job(_damage)
     await hass.config_entries.async_setup(entry.entry_id)

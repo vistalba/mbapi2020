@@ -68,13 +68,14 @@ async def test_diagnostics_without_setup(hass: HomeAssistant, server: MercedesSe
     assert not data["vehicles"]
 
     # Damaged files are no reason for a failure either
-    def _damage() -> None:
+    def _damage(content: str) -> None:
         """Write nonsense."""
         for path in Path(hass.config.path(".storage")).glob(f"{DOMAIN}*"):
-            path.write_text('{"version": 1, "minor_version": 1, "key": "x", "data": {"hourly": 7, "connections": 1}}')
+            path.write_text(f'{{"version": 1, "minor_version": 1, "key": "x", "data": {content}}}')
 
-    await hass.async_add_executor_job(_damage)
-    assert await async_get_config_entry_diagnostics(hass, entry)
+    for content in ('{"hourly": 7, "connections": 1}', '{"hourly": {"x": 5}}'):
+        await hass.async_add_executor_job(_damage, content)
+        assert await async_get_config_entry_diagnostics(hass, entry)
 
 
 async def test_system_health(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
