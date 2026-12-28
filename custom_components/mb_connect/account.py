@@ -468,6 +468,7 @@ class Account:
         sales = details.get("salesRelatedInformation") or {}
         vehicle.plate = str(details.get("licensePlate") or "").strip()
         vehicle.model = str((sales.get("baumuster") or {}).get("baumusterDescription") or "").strip()
+        vehicle.set_equipment(sales)
         vehicle.is_owner = bool(details.get("isOwner"))
         vehicle.fin = str(details.get("fin") or "")
 

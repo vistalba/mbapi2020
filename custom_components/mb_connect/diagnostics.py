@@ -93,6 +93,8 @@ def _describe(vehicle: Vehicle) -> dict[str, Any]:
         "model": vehicle.model,
         "is_owner": vehicle.is_owner,
         "info": anonymize(vehicle.info),
+        # Only what is known, because the look helps to recognize the vehicle
+        "equipment": sorted(vehicle.equipment),
         "last_update": vehicle.last_update.isoformat() if vehicle.last_update else None,
         "last_source": vehicle.last_source,
         "full_updates": vehicle.full_updates,

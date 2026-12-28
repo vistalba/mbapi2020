@@ -93,6 +93,8 @@ command. Rarely needed ones are disabled at first.
 | Number | Target state of charge |
 | Device tracker | Position |
 
+The device page shows the equipment line, the paint and the upholstery after the model, if Mercedes-Benz provides them.
+
 The account has diagnostic sensors for the connection: state, used hours, last sign-in, start of the session, last
 duration and close reason, connections and sign-ins of today, and the last block.
 

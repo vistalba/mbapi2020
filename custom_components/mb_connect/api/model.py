@@ -10,6 +10,8 @@ from typing import Any
 from .attribute import Attribute, Source, Status
 from .rules import derive
 
+# Mercedes-Benz sends only the code of the line
+LINES = {"950": "AMG Line"}
 # Signals that can be heard, the preferred one first
 HORN_SIGNALS = ("PANIC_ALARM", "LIGHT_AND_HORN", "HORN_ONLY")
 
@@ -33,6 +35,7 @@ class Vehicle:
     model: str = ""
     is_owner: bool = False
     fin: str = ""
+    equipment: dict[str, str] = field(default_factory=dict)
     info: dict[str, Any] = field(default_factory=dict)
     features: dict[str, bool] = field(default_factory=dict)
     commands: list[dict[str, Any]] = field(default_factory=list)
@@ -50,6 +53,20 @@ class Vehicle:
     def name(self) -> str:
         """Return the name of the vehicle."""
         return self.plate or self.model or "Mercedes-Benz"
+
+    def set_equipment(self, sales: Mapping[str, Any]) -> None:
+        """Take over the line, the paint and the upholstery, as far as they are known."""
+        self.equipment = {}
+        for key in ("line", "paint", "upholstery"):
+            item = sales.get(key)
+            if not isinstance(item, Mapping):
+                continue
+            code = str(item.get("code") or "").strip()
+            description = str(item.get("description") or "").strip()
+            if not description and key == "line":
+                description = LINES.get(code, "")
+            if description or code:
+                self.equipment[key] = description or code
 
     def apply(self, raw: Mapping[str, Any], *, full: bool, source: Source, now: datetime) -> bool:
         """Take over the attributes of a message, True if a value changed.

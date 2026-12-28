@@ -237,7 +237,11 @@ class MercedesServer:
             "fin": vin,
             "licensePlate": f"ZH {int(vin[-6:])}",
             "isOwner": True,
-            "salesRelatedInformation": {"baumuster": {"baumusterDescription": "GLC EQ"}},
+            "salesRelatedInformation": {
+                "baumuster": {"baumusterDescription": "GLC EQ"},
+                "paint": {"code": "001", "description": "test blue"},
+                "line": {"code": "950", "description": ""},
+            },
         }
 
     def _commands(self) -> list[dict[str, Any]]:

@@ -10,9 +10,10 @@ import pytest
 from custom_components.mb_connect.api.attribute import Attribute
 from custom_components.mb_connect.const import DOMAIN
 from custom_components.mb_connect.cover import COVERS, MercedesCover
+from custom_components.mb_connect.diagnostics import async_get_config_entry_diagnostics
 from custom_components.mb_connect.sensor import SENSORS, MercedesSensor, _number
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from .conftest import AddEntry, wait_for
@@ -271,3 +272,27 @@ async def test_cover_positions(add_entry: AddEntry, server: MercedesServer) -> N
         for value, position in ((True, 0), ("false", 100), ("CLOSED", 0), ("open", 100), (None, None)):
             coordinator.vehicle.attributes[description.attribute] = Attribute(value)
             assert cover.current_cover_position == position
+
+
+def _device_field(coordinator: Any, name: str) -> Any:
+    """Return a field of the device. Older versions of Home Assistant have a dictionary for it."""
+    info: Any = MercedesSensor(coordinator, SENSORS[0]).device_info
+    return info.get(name) if isinstance(info, dict) else getattr(info, name)
+
+
+async def test_equipment(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """The look of the vehicle is on the device page."""
+    entry = await add_entry()
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, VIN), entry.entry_id)
+    assert device is not None
+    # Mercedes-Benz sends the line without a description
+    assert (device.model, device.model_id) == ("GLC EQ", "AMG Line, test blue")
+    coordinator = entry.runtime_data.vehicles[VIN]
+    assert (await async_get_config_entry_diagnostics(hass, entry))["vehicles"][0]["equipment"] == ["line", "paint"]
+    vehicle = coordinator.vehicle
+    vehicle.info = {"headUnitSoftwareVersionRaw": "1.2.3", "headUnitType": "TYPE", "mbOsVersion": "MBOS_VERSION_1_0"}
+    assert _device_field(coordinator, "sw_version") == "1.2.3 - TYPE - MB.OS 1.0"
+    vehicle.set_equipment({"paint": "x", "upholstery": {"code": "", "description": None}, "line": {"code": 123}})
+    assert vehicle.equipment == {"line": "123"}
+    vehicle.set_equipment({})
+    assert _device_field(coordinator, "model_id") is None

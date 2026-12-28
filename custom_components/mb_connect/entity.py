@@ -81,11 +81,14 @@ class MercedesEntity(CoordinatorEntity[VehicleCoordinator]):
         info = vehicle.info
         # Newer head units report their version only in the raw field
         software = info.get("headUnitSoftwareVersion") or info.get("headUnitSoftwareVersionRaw")
-        system = info.get("mbOsVersion")
+        # Such as MBOS_VERSION_1_0
+        system = str(info.get("mbOsVersion") or "").removeprefix("MBOS_VERSION_").replace("_", ".")
         return DeviceInfo(
             identifiers={(DOMAIN, vehicle.vin)},
             manufacturer=MANUFACTURER,
             model=vehicle.model or None,
+            # Home Assistant shows it in brackets after the model, there is no field for the look
+            model_id=", ".join(vehicle.equipment.values()) or None,
             name=vehicle.name,
             serial_number=vehicle.vin,
             sw_version=_join(software, info.get("headUnitType"), f"MB.OS {system}" if system else None),
