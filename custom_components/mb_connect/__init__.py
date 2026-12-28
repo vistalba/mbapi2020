@@ -13,6 +13,7 @@ from .recording import async_remove_recording
 from .repairs import async_delete_issues, async_delete_unassigned_issue
 from .services import async_setup_services
 from .storage import EntryStorage
+from .unknown_data import async_load_unknown_data, async_remove_unknown_data, async_update_unknown_data
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -25,6 +26,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: MercedesConfigEntry) -> bool:
     """Set up an account. The connection opens in the background after the entities exist."""
+    await async_load_unknown_data(hass)
     account = Account(hass, entry)
     await account.async_setup()
     entry.runtime_data = account
@@ -45,6 +47,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: MercedesConfigEntry) ->
         return False
     await entry.runtime_data.async_stop()
     async_delete_issues(hass, entry.entry_id)
+    async_update_unknown_data(hass, without=entry.entry_id)
     return True
 
 
@@ -69,6 +72,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: MercedesConfigEntry) ->
     await EntryStorage(hass, entry.entry_id).async_remove()
     await async_remove_recording(hass, entry.entry_id)
     async_delete_issues(hass, entry.entry_id, unassigned=True)
+    if not any(other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN)):
+        await async_remove_unknown_data(hass)
 
 
 async def _async_options_changed(hass: HomeAssistant, entry: MercedesConfigEntry) -> None:

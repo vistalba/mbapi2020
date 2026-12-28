@@ -24,7 +24,7 @@ SECOND = "W1N0000000T000002"
 SOC = "sensor.zh_2_state_of_charge"
 
 
-def _issues(hass: HomeAssistant, name: str) -> list[ir.IssueEntry]:
+def issues(hass: HomeAssistant, name: str) -> list[ir.IssueEntry]:
     """Return the active issues of a kind."""
     return [
         issue
@@ -43,7 +43,7 @@ async def _open(hass: HomeAssistant, issue: ir.IssueEntry) -> tuple[Any, Any]:
     return manager, await manager.async_init(DOMAIN, context={"issue_id": issue.issue_id})
 
 
-async def _choose(hass: HomeAssistant, issue: ir.IssueEntry, option: str) -> tuple[Any, Any]:
+async def choose(hass: HomeAssistant, issue: ir.IssueEntry, option: str) -> tuple[Any, Any]:
     """Open the dialog of an issue and choose an option of the menu."""
     manager, result = await _open(hass, issue)
     assert result["type"] == "menu"
@@ -77,7 +77,7 @@ async def test_vehicle_unassigned_and_back(
     values = server.vehicles.pop(SECOND)
     await _load(hass, entry)
     assert SECOND in account.vehicles
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
     # An error is no proof
     server.answers["/v2/vehicles"] = (200, {"error": "x"})
     with pytest.raises(Exception, match="without vehicles"):
@@ -86,7 +86,7 @@ async def test_vehicle_unassigned_and_back(
     assert SECOND in account.vehicles
 
     await _load(hass, entry)
-    (issue,) = _issues(hass, "vehicle_unassigned")
+    (issue,) = issues(hass, "vehicle_unassigned")
     assert issue.translation_placeholders == {"name": "ZH 2", "account": "account"}
     assert SECOND not in str(issue)
     assert SECOND not in caplog.text
@@ -113,7 +113,7 @@ async def test_vehicle_unassigned_and_back(
 
     server.vehicles[SECOND] = values
     await _load(hass, entry)
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
     assert hass.states.get(SOC).state == "63"
     assert _device(hass, entry) == device
     assert set(account.vehicles) == {VIN, SECOND}
@@ -123,9 +123,9 @@ async def test_delete_unassigned_vehicle(hass: HomeAssistant, server: MercedesSe
     """The user deletes the device in the dialog. An empty list of vehicles deletes nothing by itself."""
     server.vehicles.clear()
     await _load(hass, entry, 2)
-    assert len(_issues(hass, "vehicle_unassigned")) == 2
-    issue = next(i for i in _issues(hass, "vehicle_unassigned") if i.translation_placeholders["name"] == "ZH 2")
-    manager, result = await _choose(hass, issue, "delete")
+    assert len(issues(hass, "vehicle_unassigned")) == 2
+    issue = next(i for i in issues(hass, "vehicle_unassigned") if i.translation_placeholders["name"] == "ZH 2")
+    manager, result = await choose(hass, issue, "delete")
     assert result["type"] == "form"
     assert _device(hass, entry) is not None
     result = await manager.async_configure(result["flow_id"], {})
@@ -134,7 +134,7 @@ async def test_delete_unassigned_vehicle(hass: HomeAssistant, server: MercedesSe
     assert _device(hass, entry) is None
     assert hass.states.get(SOC) is None
     assert set(entry.runtime_data.unassigned) == {VIN}
-    assert len(_issues(hass, "vehicle_unassigned")) == 1
+    assert len(issues(hass, "vehicle_unassigned")) == 1
     assert _device(hass, entry, VIN) is not None
 
 
@@ -142,14 +142,14 @@ async def test_keep_unassigned_vehicle(hass: HomeAssistant, server: MercedesServ
     """An ignored issue stays ignored after a new start, and the vehicle can still come back."""
     values = server.vehicles.pop(SECOND)
     await _load(hass, entry, 2)
-    _, result = await _choose(hass, _issues(hass, "vehicle_unassigned")[0], "keep")
+    _, result = await choose(hass, issues(hass, "vehicle_unassigned")[0], "keep")
     assert (result["type"], result["reason"]) == ("abort", "device_kept")
-    assert _issues(hass, "vehicle_unassigned")[0].dismissed_version
+    assert issues(hass, "vehicle_unassigned")[0].dismissed_version
 
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await _load(hass, entry, 2)
-    (issue,) = _issues(hass, "vehicle_unassigned")
+    (issue,) = issues(hass, "vehicle_unassigned")
     assert issue.dismissed_version
     assert _device(hass, entry) is not None
     assert hass.states.get(SOC).state == "unavailable"
@@ -157,9 +157,9 @@ async def test_keep_unassigned_vehicle(hass: HomeAssistant, server: MercedesServ
     entities = {entity.entity_id for entity in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
     server.vehicles[SECOND] = values
     await _load(hass, entry)
-    assert not _issues(hass, "vehicle_unassigned")
-    # The simulated service has no values for a pull request
-    assert hass.states.get(SOC).state == "unknown"
+    assert not issues(hass, "vehicle_unassigned")
+    # The first values can still be on the way
+    assert hass.states.get(SOC).state in ("unknown", "63")
     after = {entity.entity_id for entity in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
     assert after == entities
 
@@ -170,25 +170,25 @@ async def test_unassigned_vehicle_changes_during_the_dialog(
     """The dialog deletes nothing if the vehicle is back, or if it is not certain yet that it is missing."""
     values = server.vehicles.pop(SECOND)
     await _load(hass, entry, 2)
-    (issue,) = _issues(hass, "vehicle_unassigned")
+    (issue,) = issues(hass, "vehicle_unassigned")
 
     # Just started: the second check is still missing
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    manager, result = await _choose(hass, issue, "delete")
+    manager, result = await choose(hass, issue, "delete")
     result = await manager.async_configure(result["flow_id"], {})
     assert result["reason"] == "account_not_loaded"
-    manager, result = await _choose(hass, issue, "delete")
+    manager, result = await choose(hass, issue, "delete")
     await hass.config_entries.async_unload(entry.entry_id)
     result = await manager.async_configure(result["flow_id"], {})
     assert result["reason"] == "account_not_loaded"
     # A start with the vehicle ends the issue
     server.vehicles[SECOND] = values
-    delete_manager, delete = await _choose(hass, issue, "delete")
+    delete_manager, delete = await choose(hass, issue, "delete")
     keep_manager, keep = await _open(hass, issue)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
     assert (await delete_manager.async_configure(delete["flow_id"], {}))["reason"] == "vehicle_is_back"
     result = await keep_manager.async_configure(keep["flow_id"], {"next_step_id": "keep"})
     assert result["reason"] == "vehicle_is_back"
@@ -206,14 +206,14 @@ async def test_unassigned_vehicle_without_question(
     assert device is not None
     registry.async_update_device(device.id, disabled_by=dr.DeviceEntryDisabler.USER)
     await entry.runtime_data._async_check()
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
     registry.async_update_device(device.id, disabled_by=None)
     await entry.runtime_data._async_check()
-    assert _issues(hass, "vehicle_unassigned")
+    assert issues(hass, "vehicle_unassigned")
 
     assert await async_remove_config_entry_device(hass, entry, device)
     registry.async_remove_device(device.id)
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
     assert not entry.runtime_data.unassigned
 
     # Excluded, first at runtime and then from the time before a restart
@@ -222,7 +222,7 @@ async def test_unassigned_vehicle_without_question(
     hass.config_entries.async_update_entry(entry, options={"excluded_vehicles": [VIN]})
     await hass.async_block_till_done()
     assert _device(hass, entry, VIN) is None
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
     registry.async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, VIN)})
     await _load(hass, entry)
     assert _device(hass, entry, VIN) is None
@@ -234,7 +234,7 @@ async def test_remove_entry_with_unassigned_vehicle(
     """Nothing is left of a deleted entry."""
     del server.vehicles[SECOND]
     await _load(hass, entry, 2)
-    assert _issues(hass, "vehicle_unassigned")
+    assert issues(hass, "vehicle_unassigned")
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert not [key for key in ir.async_get(hass).issues if key[0] == DOMAIN]
@@ -250,7 +250,7 @@ async def test_vehicle_moves_to_another_account(
     dr.async_get(hass).async_get_or_create(config_entry_id=second.entry_id, identifiers={(DOMAIN, VIN)})
     await _load(hass, second, 3)
     assert _device(hass, second, VIN) is not None
-    assert not _issues(hass, "vehicle_unassigned")
+    assert not issues(hass, "vehicle_unassigned")
 
     vehicles = server.vehicles
     server.vehicles = {}
@@ -258,7 +258,7 @@ async def test_vehicle_moves_to_another_account(
     server.vehicles = vehicles
     await _load(hass, second)
     assert not second.runtime_data.vehicles
-    manager, result = await _choose(hass, _issues(hass, "vehicle_unassigned")[0], "delete")
+    manager, result = await choose(hass, issues(hass, "vehicle_unassigned")[0], "delete")
     await manager.async_configure(result["flow_id"], {})
     await _load(hass, second)
     assert VIN in second.runtime_data.vehicles

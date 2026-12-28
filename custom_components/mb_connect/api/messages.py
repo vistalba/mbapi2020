@@ -8,7 +8,6 @@ from typing import Any
 
 from google.protobuf.json_format import MessageToDict
 from google.protobuf.message import DecodeError, Message
-from google.protobuf.unknown_fields import UnknownFieldSet
 
 from .command_errors import explain_command_error
 from .errors import TemporaryError
@@ -49,7 +48,6 @@ class VehicleUpdate:
     vin: str
     full: bool
     attributes: dict[str, Any]
-    unknown: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,14 +112,7 @@ def read_status(status: Any, vin: str = "") -> VehicleUpdate:
         normalized["vin"] or vin,
         normalized["full_update"],
         normalized["attributes"],
-        frozenset(f"field {unknown.field_number}" for unknown in _unknown_fields(status)),
     )
-
-
-def _unknown_fields(message: Message) -> list[Any]:
-    """Return the fields that are not in the definition."""
-    fields: Any = UnknownFieldSet(message)
-    return list(fields)
 
 
 def _as_dict(message: Message) -> dict[str, Any]:

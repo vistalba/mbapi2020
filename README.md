@@ -68,6 +68,7 @@ Use a second account for the integration if you can: invite it as a user of the 
 | Start of the planned pause | Hour at which a pause starts, if no new session is possible |
 | Skip the capability check | Creates all controls and sends every command, even if Mercedes-Benz does not list it for the vehicle. This can help in North America |
 | Convert the position | For China, converts the position from GCJ-02 |
+| Report new data of the vehicle | Shows a repair issue if the vehicle sends data the integration does not know. On by default, nothing is sent automatically |
 | Record messages | Writes the received messages to the folder `mb_connect`, without VIN and position, for at most 7 days or 20 MB |
 
 **Reconfigure** changes the password. If the sign-in is not valid any more, Home Assistant asks for it.
@@ -173,6 +174,17 @@ actions:
 Mercedes-Benz pushes changes over a websocket. A parked vehicle can be silent for hours. When the connection cannot be
 used, the values are requested every few minutes. Charging sessions are updated every hour, geofencing events every
 five minutes. The entities stay available for 30 minutes without a contact.
+
+## Repair issues
+
+Two messages under **Settings > System > Repairs** wait for a decision:
+
+- **A vehicle does not belong to the account any more.** Two checks did not find it. Its entities are unavailable, but
+  nothing is deleted. Delete the device in the dialog, or ignore the message and keep it. If the vehicle comes back, the
+  message disappears and the same entities go on.
+- **The vehicle sends new data.** Mercedes-Benz adds fields and values without notice. The dialog shows a report and a
+  link to a prepared issue on GitHub. VIN, plate, position, times and long numbers are hidden as far as they can be
+  recognized. The issue is public, so check it before you submit it. Ignored data is not reported again.
 
 ## Known limits
 

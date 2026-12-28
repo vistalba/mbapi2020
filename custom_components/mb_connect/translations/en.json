@@ -84,7 +84,8 @@
           "pause_hour": "Start of the planned pause",
           "skip_capability_check": "Skip the capability check",
           "convert_position": "Convert the position (China)",
-          "recording": "Record messages"
+          "recording": "Record messages",
+          "report_unknown_data": "Report new data of the vehicle"
         },
         "data_description": {
           "pin": "Four digits. Leave the field empty to keep the stored PIN.",
@@ -93,7 +94,8 @@
           "pause_hour": "Only used if no new session can be started, for example without a stored password. The pause then starts around this hour, local time.",
           "skip_capability_check": "Creates all controls and sends every command, even if Mercedes-Benz does not list it for the vehicle. This can help in North America.",
           "convert_position": "Converts the position from the Chinese system GCJ-02.",
-          "recording": "Writes the received messages to a file in the folder mb_connect of the configuration, without VIN and position. It ends after 7 days or 20 MB."
+          "recording": "Writes the received messages to a file in the folder mb_connect of the configuration, without VIN and position. It ends after 7 days or 20 MB.",
+          "report_unknown_data": "Shows a message under Settings > System > Repairs when the vehicle sends data that the integration does not know yet. Nothing is sent automatically."
         }
       }
     },
@@ -862,6 +864,30 @@
           "device_kept": "The issue is ignored, the device stays.",
           "vehicle_is_back": "The vehicle belongs to the account again, or its device is already deleted. Nothing was changed.",
           "account_not_loaded": "The account is not loaded or was just started. Try again in some minutes."
+        }
+      }
+    },
+    "unknown_data": {
+      "title": "Your vehicle sends new data",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Your vehicle sends new data",
+            "description": "Your vehicle has sent data that the integration does not know yet ({count}). This happens when Mercedes-Benz adds something new. The integration keeps working.\n\nA report helps to support the new data. Nothing is sent automatically: the next step shows exactly what the report contains.\n\nYou can switch this message off in the options of the integration.",
+            "menu_options": {
+              "report": "Show the report",
+              "ignore": "Ignore this data for good"
+            }
+          },
+          "report": {
+            "title": "Check the report",
+            "description": "This is the complete report:\n\n{data}\n\n{vehicle}\n\nVIN, license plate, position, times and long numbers are hidden automatically, as far as they can be recognized. **Please check the content yourself: the report is public.** The data goes to GitHub as soon as you open the link, but it is only published once you submit it there. You can still change or delete everything before.\n\n1. Look at the [existing reports]({existing_url}). If your data is already there, no new report is needed.\n2. [Open the prepared report on GitHub]({report_url}) and submit it there. You need a GitHub account.\n3. Then close this message here. It returns only for other new data.",
+            "submit": "Close this message"
+          }
+        },
+        "abort": {
+          "data_ignored": "This data is ignored from now on. The message returns only for other new data.",
+          "more_data": "Done. There is more new data than fits into one report, so the message stays for the rest."
         }
       }
     }

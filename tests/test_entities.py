@@ -259,7 +259,7 @@ async def test_values_the_vehicle_should_not_send(
         for value in ("nonsense", 9999, None):
             coordinator.vehicle.attributes[description.attribute] = Attribute(value)
             assert sensor.native_value is None
-    assert any("nonsense" in text or "9999" in text for text in coordinator.vehicle.unknown)
+    assert any("nonsense" in key or "9999" in key for key in coordinator.vehicle.unknown)
     assert [_number(value) for value in ("5", "1.5", "x", True, None)] == [5, 1.5, None, None, None]
 
 

@@ -84,7 +84,8 @@
           "pause_hour": "Beginn der geplanten Pause",
           "skip_capability_check": "Funktionsprüfung überspringen",
           "convert_position": "Position umrechnen (China)",
-          "recording": "Nachrichten aufzeichnen"
+          "recording": "Nachrichten aufzeichnen",
+          "report_unknown_data": "Neue Daten des Fahrzeugs melden"
         },
         "data_description": {
           "pin": "Vier Ziffern. Lass das Feld leer, um die gespeicherte PIN zu behalten.",
@@ -93,7 +94,8 @@
           "pause_hour": "Wird nur verwendet, wenn keine neue Sitzung begonnen werden kann, zum Beispiel ohne gespeichertes Passwort. Die Pause beginnt dann um diese Stunde, Ortszeit.",
           "skip_capability_check": "Legt alle Bedienelemente an und sendet jeden Befehl, auch wenn Mercedes-Benz ihn für das Fahrzeug nicht aufführt. Das kann in Nordamerika helfen.",
           "convert_position": "Rechnet die Position aus dem chinesischen System GCJ-02 um.",
-          "recording": "Schreibt die empfangenen Nachrichten in eine Datei im Ordner mb_connect der Konfiguration, ohne VIN und Position. Sie endet nach 7 Tagen oder 20 MB."
+          "recording": "Schreibt die empfangenen Nachrichten in eine Datei im Ordner mb_connect der Konfiguration, ohne VIN und Position. Sie endet nach 7 Tagen oder 20 MB.",
+          "report_unknown_data": "Zeigt unter Einstellungen > System > Reparaturen eine Meldung, wenn das Fahrzeug Daten sendet, die die Integration noch nicht kennt. Es wird nichts automatisch gesendet."
         }
       }
     },
@@ -862,6 +864,30 @@
           "device_kept": "Die Meldung wird ignoriert, das Gerät bleibt.",
           "vehicle_is_back": "Das Fahrzeug gehört wieder zum Konto, oder sein Gerät ist schon gelöscht. Es wurde nichts geändert.",
           "account_not_loaded": "Das Konto ist nicht geladen oder wurde gerade erst gestartet. Versuche es in einigen Minuten nochmals."
+        }
+      }
+    },
+    "unknown_data": {
+      "title": "Dein Fahrzeug sendet neue Daten",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Dein Fahrzeug sendet neue Daten",
+            "description": "Dein Fahrzeug hat Daten gesendet, die die Integration noch nicht kennt ({count}). Das passiert, wenn Mercedes-Benz etwas Neues einführt. Die Integration funktioniert weiterhin.\n\nEin Bericht hilft, die neuen Daten zu unterstützen. Es wird nichts automatisch gesendet: Der nächste Schritt zeigt genau, was der Bericht enthält.\n\nDu kannst diese Meldung in den Optionen der Integration ausschalten.",
+            "menu_options": {
+              "report": "Bericht anzeigen",
+              "ignore": "Diese Daten dauerhaft ignorieren"
+            }
+          },
+          "report": {
+            "title": "Bericht prüfen",
+            "description": "Das ist der vollständige Bericht:\n\n{data}\n\n{vehicle}\n\nFahrgestellnummer, Kennzeichen, Position, Zeiten und lange Nummern werden automatisch ausgeblendet, soweit sie erkennbar sind. **Bitte prüfe den Inhalt selbst: Der Bericht ist öffentlich.** Die Daten gehen an GitHub, sobald du den Link öffnest, veröffentlicht werden sie aber erst, wenn du sie dort absendest. Vorher kannst du alles ändern oder löschen.\n\n1. Sieh dir die [vorhandenen Berichte]({existing_url}) an. Sind deine Daten schon dabei, braucht es keinen neuen Bericht.\n2. [Öffne den vorbereiteten Bericht auf GitHub]({report_url}) und sende ihn dort ab. Dafür brauchst du ein GitHub-Konto.\n3. Schliesse danach hier die Meldung. Sie kommt nur bei anderen neuen Daten wieder.",
+            "submit": "Meldung schliessen"
+          }
+        },
+        "abort": {
+          "data_ignored": "Diese Daten werden ab jetzt ignoriert. Die Meldung kommt nur bei anderen neuen Daten wieder.",
+          "more_data": "Erledigt. Es gibt mehr neue Daten, als in einen Bericht passen. Die Meldung bleibt für den Rest bestehen."
         }
       }
     }

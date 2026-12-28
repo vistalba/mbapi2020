@@ -30,6 +30,7 @@ CONF_SKIP_CAPABILITY_CHECK: Final = "skip_capability_check"
 CONF_PAUSE_HOUR: Final = "pause_hour"
 CONF_CONVERT_POSITION: Final = "convert_position"
 CONF_RECORDING: Final = "recording"
+CONF_REPORT_UNKNOWN_DATA: Final = "report_unknown_data"
 
 DEFAULT_PAUSE_HOUR: Final = 0
 

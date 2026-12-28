@@ -54,6 +54,9 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Mercede
             "options": options | {CONF_EXCLUDED_VEHICLES: len(entry.options.get(CONF_EXCLUDED_VEHICLES, []))},
             "password_stored": CONF_PASSWORD in entry.data,
             "vehicles": [_describe(vehicle.vehicle) for vehicle in account.vehicles.values()] if account else [],
+            "unknown_messages": [finding.as_dict() for finding in account.unknown_data.messages.values()]
+            if account
+            else [],
             "unassigned_vehicles": [
                 {"vin": mask_vin(vin), "since": vehicle.since.isoformat()}
                 for vin, vehicle in account.unassigned.items()
@@ -105,7 +108,7 @@ def _describe(vehicle: Vehicle) -> dict[str, Any]:
         "last_source": vehicle.last_source,
         "full_updates": vehicle.full_updates,
         "partial_updates": vehicle.partial_updates,
-        "unknown": sorted(vehicle.unknown),
+        "unknown": [finding.as_dict() for finding in vehicle.unknown.values()],
         "features": dict(sorted(vehicle.features.items())),
         "commands": [
             anonymize({key: value for key, value in command.items() if key not in SKIPPED})

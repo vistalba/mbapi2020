@@ -9,6 +9,7 @@ from typing import Any
 
 from .attribute import Attribute, Source, Status
 from .rules import derive
+from .unknown import Finding
 
 # Mercedes-Benz sends only the code of the line
 LINES = {"950": "AMG Line"}
@@ -45,7 +46,8 @@ class Vehicle:
     last_source: Source | None = None
     full_updates: int = 0
     partial_updates: int = 0
-    unknown: set[str] = field(default_factory=set)
+    # New data that the integration does not know
+    unknown: dict[str, Finding] = field(default_factory=dict)
     # Attributes of the last full message, some rules need them
     last_full: dict[str, Any] | None = None
 

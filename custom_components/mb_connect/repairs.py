@@ -14,9 +14,11 @@ from homeassistant.helpers import device_registry as dr, issue_registry as ir
 
 from .api.util import mask_vin
 from .const import DOMAIN, URL_REPOSITORY
+from .unknown_data import UNKNOWN_DATA, async_build_report, async_count_unknown_data, async_mark_handled
 
 if TYPE_CHECKING:
     from .account import Account
+    from .unknown_data import Report
 
 LONG_BLOCK = 24 * 3600
 FAILED_RENEWALS = 3
@@ -159,8 +161,49 @@ class VehicleUnassignedFlow(RepairsFlow):
         return dict(issue.translation_placeholders or {}) if issue else {"name": "-", "account": "-"}
 
 
+class UnknownDataFlow(RepairsFlow):
+    """Show the new data of the vehicles, with a link that carries it to GitHub. Nothing is sent from here."""
+
+    _report: Report | None = None
+
+    async def async_step_init(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
+        """Let the user choose."""
+        count = async_count_unknown_data(self.hass)
+        return self.async_show_menu(
+            step_id="init", menu_options=["report", "ignore"], description_placeholders={"count": str(count)}
+        )
+
+    async def async_step_report(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
+        """Show the report and the link. Confirming the dialog means that it is done."""
+        if user_input is not None and self._report is not None:
+            await async_mark_handled(self.hass, self._report.keys)
+            if async_count_unknown_data(self.hass):
+                # The end of the dialog would delete the issue, but there is more
+                return self.async_abort(reason="more_data")
+            return self.async_create_entry(title="", data={})
+        # It is kept, because more data can arrive while the dialog is open
+        self._report = await async_build_report(self.hass)
+        return self.async_show_form(
+            step_id="report",
+            data_schema=probatio.Schema({}),
+            description_placeholders={
+                "data": self._report.data,
+                "vehicle": self._report.vehicle,
+                "report_url": self._report.url,
+                "existing_url": self._report.existing_url,
+            },
+        )
+
+    async def async_step_ignore(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
+        """Remember the data as ignored."""
+        await async_mark_handled(self.hass)
+        return self.async_abort(reason="data_ignored")
+
+
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None) -> RepairsFlow:
     """Return the dialog of an issue."""
     if issue_id.startswith(VEHICLE_UNASSIGNED) and data:
         return VehicleUnassignedFlow(str(data["entry_id"]), str(data["device_id"]))
+    if issue_id == UNKNOWN_DATA:
+        return UnknownDataFlow()
     return ConfirmRepairFlow()

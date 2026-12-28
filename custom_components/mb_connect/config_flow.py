@@ -41,6 +41,7 @@ from .const import (
     CONF_EXCLUDED_VEHICLES,
     CONF_PAUSE_HOUR,
     CONF_RECORDING,
+    CONF_REPORT_UNKNOWN_DATA,
     CONF_SKIP_CAPABILITY_CHECK,
     CONF_STORE_PASSWORD,
     DEFAULT_PAUSE_HOUR,
@@ -305,6 +306,7 @@ class MercedesOptionsFlow(OptionsFlow):
             ),
             probatio.Required(CONF_SKIP_CAPABILITY_CHECK, default=False): BooleanSelector(),
             probatio.Required(CONF_CONVERT_POSITION, default=False): BooleanSelector(),
+            probatio.Required(CONF_REPORT_UNKNOWN_DATA, default=True): BooleanSelector(),
             probatio.Required(CONF_RECORDING, default=False): BooleanSelector(),
         }
         values = {key: value for key, value in {**options, **(user_input or {})}.items() if key != CONF_PIN}

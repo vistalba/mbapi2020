@@ -47,6 +47,7 @@ from .const import (
     CONF_EXCLUDED_VEHICLES,
     CONF_PAUSE_HOUR,
     CONF_RECORDING,
+    CONF_REPORT_UNKNOWN_DATA,
     CONF_SKIP_CAPABILITY_CHECK,
     DEFAULT_PAUSE_HOUR,
     DOMAIN,
@@ -58,6 +59,7 @@ from .recording import Recorder
 from .repairs import async_delete_unassigned_issue, async_update_issues
 from .sign_in import create_login_session, merge_attempts, take_attempts
 from .storage import EntryStorage
+from .unknown_data import AccountUnknownData, async_update_unknown_data
 
 LOGGER = logging.getLogger(__name__)
 
@@ -98,6 +100,7 @@ class Account:
         self.vehicles: dict[str, VehicleCoordinator] = {}
         self.unassigned: dict[str, Unassigned] = {}
         self.recorder = Recorder(hass, entry.entry_id)
+        self.unknown_data = AccountUnknownData(self)
         # Set in async_setup, after the storage is read
         self.records: Records
         self.budget: Budget
@@ -142,6 +145,11 @@ class Account:
         return bool(self.entry.options.get(CONF_CONVERT_POSITION, False))
 
     @property
+    def report_unknown_data(self) -> bool:
+        """Return whether the user wants to know about new data of the vehicles."""
+        return bool(self.entry.options.get(CONF_REPORT_UNKNOWN_DATA, True))
+
+    @property
     def excluded(self) -> set[str]:
         """Return the VINs of the vehicles the user does not want."""
         return {str(vin).strip().upper() for vin in self.entry.options.get(CONF_EXCLUDED_VEHICLES, [])}
@@ -154,6 +162,7 @@ class Account:
             self._remove_vehicle(vin)
         self._next_vehicles = 0.0
         self._run(self._async_minute(), "check")
+        async_update_unknown_data(self.hass)
         for vehicle in self.vehicles.values():
             self.async_vehicle_extended(vehicle)
             vehicle.async_update_listeners()
@@ -346,20 +355,22 @@ class Account:
         self._last_data = time.monotonic()
         self.recorder.record(message)
         for update in inbound.vehicles:
-            if (vehicle := self._find(update.vin)) is not None:
-                vehicle.async_apply(update.attributes, full=update.full, source=Source.PUSH, unknown=update.unknown)
+            if (vehicle := self.find(update.vin)) is not None:
+                vehicle.async_apply(update.attributes, full=update.full, source=Source.PUSH)
             elif self._is_new(update.vin):
                 LOGGER.debug("Values of an unknown vehicle received")
                 self._later("vehicles", VEHICLES_DELAY, self._async_load_vehicles)
         for command in inbound.commands:
-            if (vehicle := self._find(command.vin)) is not None:
+            if (vehicle := self.find(command.vin)) is not None:
                 vehicle.async_command_update(command)
         if inbound.changed_capabilities is not None:
-            vehicle = self._find(inbound.changed_capabilities)
+            vehicle = self.find(inbound.changed_capabilities)
             changed = [vehicle] if vehicle is not None else list(self.vehicles.values())
             self._later("capabilities", CAPABILITIES_DELAY, lambda: self._async_load_capabilities(changed))
         if inbound.vehicles_changed:
             self._later("vehicles", VEHICLES_DELAY, self._async_load_vehicles)
+        # Last, because it has to know the position of the vehicles
+        self.unknown_data.async_check_message(message)
         self._check_available()
         return inbound
 
@@ -375,7 +386,8 @@ class Account:
                 refused = err
                 continue
             update = read_status(message, vehicle.vin)
-            vehicle.async_apply(update.attributes, full=False, source=Source.PULL, unknown=update.unknown)
+            vehicle.async_apply(update.attributes, full=False, source=Source.PULL)
+            self.unknown_data.async_check_status(vehicle.vehicle, message)
             received = True
         if not received and refused is not None:
             raise refused
@@ -422,7 +434,7 @@ class Account:
 
     # Vehicles
 
-    def _find(self, vin: str) -> VehicleCoordinator | None:
+    def find(self, vin: str) -> VehicleCoordinator | None:
         """Return the vehicle with an identifier."""
         return self.vehicles.get(self._identifiers.get(vin.upper(), ""))
 
@@ -624,6 +636,7 @@ class Account:
         """Check what is due."""
         self._check_available()
         async_update_issues(self)
+        async_update_unknown_data(self.hass)
         if self.recorder.is_full:
             self._stop_recording()
         if time.monotonic() >= self._next_vehicles:

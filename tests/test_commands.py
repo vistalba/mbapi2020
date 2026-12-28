@@ -363,7 +363,7 @@ async def test_wrong_input(hass: HomeAssistant, server: MercedesServer, add_entr
     vehicles, entry.runtime_data.vehicles = entry.runtime_data.vehicles, {}
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(DOMAIN, "doors_lock", {"device_id": device}, blocking=True)
-    assert err.value.translation_key == "device_not_found"
+    assert err.value.translation_key == "vehicle_unassigned"
     entry.runtime_data.vehicles = vehicles
     await hass.config_entries.async_unload(entry.entry_id)
     with pytest.raises(ServiceValidationError) as err:

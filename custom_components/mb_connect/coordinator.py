@@ -95,11 +95,15 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
     # Values
 
     @callback
-    def async_apply(self, raw: Mapping[str, Any], *, full: bool, source: Source, unknown: frozenset[str]) -> None:
+    def async_apply(self, raw: Mapping[str, Any], *, full: bool, source: Source) -> None:
         """Take over the values of a message."""
-        self.vehicle.unknown |= unknown
         if self.vehicle.apply(raw, full=full, source=source, now=dt_util.now()):
             self.async_vehicle_changed()
+
+    @callback
+    def async_note_value(self, attribute: str, value: Any) -> None:
+        """Note a value that a sensor has no name for."""
+        self.account.unknown_data.async_add_value(self.vehicle, attribute, value)
 
     @callback
     def async_vehicle_changed(self) -> None:

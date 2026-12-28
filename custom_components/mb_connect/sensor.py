@@ -854,11 +854,11 @@ class MercedesSensor(MercedesEntity, SensorEntity):
             if number is None:
                 return None
             if number not in description.names:
-                self.coordinator.vehicle.unknown.add(f"{description.attribute}={number}")
+                self.coordinator.async_note_value(description.attribute, number)
             return description.names.get(number)
         if description.options is not None:
             if value is not None and value not in description.options:
-                self.coordinator.vehicle.unknown.add(f"{description.attribute}={value}")
+                self.coordinator.async_note_value(description.attribute, value)
                 return None
             return str(value) if value is not None else None
         if description.convert is not None:
