@@ -216,13 +216,15 @@ account. Then remove the folder `custom_components/mb_connect` and restart Home 
 ## Development
 
 ```bash
-pip install homeassistant -r requirements_test.txt
+pip install -r requirements_test.txt
 ruff check custom_components tests
 mypy
 pytest
 ```
 
-The tests use a simulated service and made-up vehicles.
+The tests use a simulated service and made-up vehicles. Home Assistant comes from its test package
+`pytest-homeassistant`. It exists since 2026.11, so the oldest supported version is tested with
+`requirements_test_minimum.txt` and a small replacement in `tests/conftest.py`.
 
 ## License
 

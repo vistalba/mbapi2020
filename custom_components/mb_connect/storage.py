@@ -47,6 +47,7 @@ class EntryStorage:
         self._records: Records | None = None
         self._lock = asyncio.Lock()
         self._timers: dict[str, asyncio.TimerHandle] = {}
+        self._stopping = False
 
     # Loading
 
@@ -89,6 +90,8 @@ class EntryStorage:
     @callback
     def _schedule(self, name: str, delay: float) -> None:
         """Start a timer, unless an earlier one is running."""
+        if self._stopping:
+            return
         when = self._hass.loop.time() + delay
         if (timer := self._timers.get(name)) is not None:
             if timer.when() <= when:
@@ -128,9 +131,13 @@ class EntryStorage:
             await self._recent.async_save(new)
 
     async def async_stop(self) -> None:
-        """Store everything and end the timers."""
-        await self.async_save_state()
+        """Store everything and end the timers.
+
+        A request that is still running can change the session until the end, so it is stored last.
+        """
+        self._stopping = True
         await self.async_save_records()
+        await self.async_save_state()
         self._state_data = None
         self._records = None
 

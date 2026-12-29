@@ -1,0 +1,4 @@
+# For Home Assistant before 2026.11, which has no pytest-homeassistant
+pytest==9.0.3
+pytest-asyncio==1.4.0
+pytest-cov==7.1.0

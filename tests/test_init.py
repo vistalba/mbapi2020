@@ -54,6 +54,25 @@ async def test_reloads_need_few_connections(hass: HomeAssistant, server: Mercede
     assert entry.runtime_data.budget.used == 1
 
 
+async def test_change_while_unloading(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """A request that ends during the unload changes the session. It is stored, and no timer is left behind."""
+    entry = await add_entry()
+    account = entry.runtime_data
+    storage = account.storage
+    save = storage.async_save_records
+
+    async def _save() -> None:
+        """Change the session while the records are stored."""
+        account.app_version.version = "9.9.9"
+        storage.async_state_changed()
+        await save()
+
+    with patch.object(storage, "async_save_records", _save):
+        assert await hass.config_entries.async_unload(entry.entry_id)
+    assert not storage._timers
+    assert (await storage.async_load_state() or {})["app_version"] == "9.9.9"
+
+
 async def test_restart_with_start_gap(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
     """After quick reloads the connection waits a minute, but the values are there at once."""
     entry = await add_entry()

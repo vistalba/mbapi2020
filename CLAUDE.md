@@ -6,7 +6,7 @@ The reference is mbapi2020 on `master`. Take knowledge from it, not its structur
 ## Commands
 
 ```bash
-pip install homeassistant -r requirements_test.txt
+pip install -r requirements_test.txt
 ruff format custom_components tests && ruff check custom_components tests
 mypy
 pytest

@@ -1,13 +1,14 @@
 """Fixtures: a small Home Assistant and a simulated server.
 
-They use only Home Assistant itself. The usual test package for custom integrations always belongs to a single
-version of Home Assistant, and the tests run with two of them.
+Home Assistant comes from its official test package pytest-homeassistant, which also finds timers, tasks and
+threads that are left behind. The package exists since 2026.11. For older versions there is a small replacement.
 """
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
+from importlib.util import find_spec
 import inspect
 import logging
 from pathlib import Path
@@ -43,14 +44,19 @@ from .server import PASSWORD, USERNAME, MercedesServer
 
 REGISTRIES: tuple[Any, ...] = (ar, cr, dr, er, fr, ir, lr, restore_state)
 ROOT = Path(__file__).parent.parent
+HAS_TEST_PACKAGE = find_spec("pytest_homeassistant") is not None
 
 
-async def create_hass(config: Path) -> core.HomeAssistant:
-    """Return a running Home Assistant without a frontend."""
-    components = config / "custom_components"
-    if not components.exists():
-        components.symlink_to(ROOT / "custom_components")
-    hass = core.HomeAssistant(str(config))
+@pytest.fixture
+def hass_config_dir(tmp_path: Path) -> str:
+    """Return a folder for the configuration that contains the integration."""
+    (tmp_path / "custom_components").symlink_to(ROOT / "custom_components")
+    return str(tmp_path)
+
+
+async def create_hass(config: str) -> core.HomeAssistant:
+    """Return a running Home Assistant without a frontend, for versions without the test package."""
+    hass = core.HomeAssistant(config)
     loader.async_setup(hass)
     frame.async_setup(hass)
     hass.config.skip_pip = True
@@ -69,18 +75,47 @@ async def create_hass(config: Path) -> core.HomeAssistant:
     return hass
 
 
-@pytest.fixture(name="hass")
-async def hass_fixture(tmp_path: Path) -> AsyncGenerator[core.HomeAssistant]:
-    """Return Home Assistant."""
-    hass = await create_hass(tmp_path)
+async def _start_http(hass: core.HomeAssistant) -> None:
+    """Start the web server on a free port."""
     with socket.create_server(("127.0.0.1", 0)) as free:
         port = free.getsockname()[1]
     assert await async_setup_component(hass, "http", {"http": {"server_host": "127.0.0.1", "server_port": port}})
-    yield hass
-    for entry in hass.config_entries.async_entries():
-        if entry.state.recoverable:
-            await hass.config_entries.async_unload(entry.entry_id)
-    await hass.async_stop(force=True)
+
+
+if HAS_TEST_PACKAGE:
+
+    @pytest.fixture(autouse=True)
+    def allow_sockets(socket_enabled: None) -> None:
+        """Allow connections, because the simulated service is a real server. Other computers stay blocked."""
+
+    @pytest.fixture(autouse=True)
+    def disable_http_server() -> None:
+        """Keep the web server, because the captcha page returns to it."""
+
+    @pytest.fixture
+    def hass_storage() -> dict[str, Any]:
+        """Write real files, because the tests check them."""
+        return {}
+
+    @pytest.fixture(name="hass")
+    async def hass_fixture(hass: core.HomeAssistant) -> core.HomeAssistant:
+        """Return Home Assistant of the test package."""
+        await hass.config.async_set_time_zone("Europe/Zurich")
+        await _start_http(hass)
+        return hass
+
+else:
+
+    @pytest.fixture(name="hass")
+    async def small_hass_fixture(hass_config_dir: str) -> AsyncGenerator[core.HomeAssistant]:
+        """Return the small Home Assistant."""
+        hass = await create_hass(hass_config_dir)
+        await _start_http(hass)
+        yield hass
+        for entry in hass.config_entries.async_entries():
+            if entry.state.recoverable:
+                await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_stop(force=True)
 
 
 @pytest.fixture(name="server")
@@ -103,6 +138,8 @@ def fast_start() -> Generator[None]:
 @pytest.fixture(autouse=True)
 def clean_log(request: pytest.FixtureRequest, caplog: pytest.LogCaptureFixture) -> Generator[None]:
     """Fail if a test with Home Assistant leaves an unexpected error in the log."""
+    # The access log of the simulated service contains the VIN
+    caplog.set_level(logging.WARNING)
     caplog.set_level(logging.DEBUG, logger="custom_components.mb_connect")
     yield
     if "hass" not in request.fixturenames:
