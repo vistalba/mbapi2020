@@ -75,6 +75,9 @@ CONFIRM_DELAY = 10 * 60
 CAPABILITIES_DELAY = 5
 GEOFENCING_INTERVAL = 5 * 60
 GEOFENCING_EMPTY_ANSWERS = 3
+GEOFENCING_EMPTY_INTERVAL = 3600
+# A vehicle can stop sending without reporting that it was switched off
+DRIVING_SILENCE = 15 * 60
 SLOW_INTERVAL = 24 * 3600
 
 type MercedesConfigEntry = ConfigEntry[Account]
@@ -125,8 +128,10 @@ class Account:
         self._next_vehicles = 0.0
         self._next_geofencing: dict[str, float] = {}
         self._empty_geofencing: dict[str, int] = {}
+        self._next_services: dict[str, float] = {}
         self._vehicles_lock = asyncio.Lock()
         self._is_checking = False
+        self._check_again = False
         self._stopped = False
 
     # Options
@@ -369,6 +374,9 @@ class Account:
         for command in inbound.commands:
             if (vehicle := self.find(command.vin)) is not None:
                 vehicle.async_command_update(command)
+        for vin, services in inbound.services.items():
+            if (vehicle := self.find(vin)) is not None:
+                vehicle.vehicle.update_services(services)
         if inbound.changed_capabilities is not None:
             vehicle = self.find(inbound.changed_capabilities)
             changed = [vehicle] if vehicle is not None else list(self.vehicles.values())
@@ -403,7 +411,8 @@ class Account:
     def _vehicles_state(self) -> str:
         """Return what the vehicles do."""
         vehicles = [coordinator.vehicle for coordinator in self.vehicles.values()]
-        if any(vehicle.is_driving for vehicle in vehicles):
+        fresh = time.time() - DRIVING_SILENCE
+        if any(vehicle.is_driving and vehicle.has_sent_since(fresh) for vehicle in vehicles):
             return "driving"
         return "charging" if any(vehicle.is_charging for vehicle in vehicles) else "parked"
 
@@ -495,7 +504,9 @@ class Account:
             for coordinator in new:
                 self._add_vehicle(coordinator, initial=initial)
             self._check_missing(set(found))
-            self._next_vehicles = time.monotonic() + VEHICLES_INTERVAL
+            if self._next_vehicles:
+                # Otherwise somebody has asked for another comparison in the meantime
+                self._next_vehicles = time.monotonic() + VEHICLES_INTERVAL
         if new and not initial:
             await self._async_pull()
 
@@ -629,12 +640,15 @@ class Account:
         self._run(self._async_minute(), "check")
 
     async def _async_minute(self) -> None:
-        """Check what is due, unless the last check is still running."""
+        """Check what is due. If the last check is still running, it is repeated, because it may have missed something."""
+        self._check_again = True
         if self._is_checking:
             return
         self._is_checking = True
         try:
-            await self._async_check()
+            while self._check_again:
+                self._check_again = False
+                await self._async_check()
         finally:
             self._is_checking = False
 
@@ -657,10 +671,26 @@ class Account:
                 self.async_vehicle_extended(vehicle)
                 vehicle.async_update_listeners()
         for vehicle in list(self.vehicles.values()):
+            await self._async_update_services(vehicle)
             await self._async_update_geofencing(vehicle)
 
+    async def _async_update_services(self, coordinator: VehicleCoordinator) -> None:
+        """Request the Mercedes me services once a day. Only the diagnostics show them, so an error is no problem."""
+        vin = coordinator.vin
+        if time.monotonic() < self._next_services.get(vin, 0.0):
+            return
+        self._next_services[vin] = time.monotonic() + SLOW_INTERVAL
+        try:
+            coordinator.vehicle.set_services(await self.rest.async_get_services(vin))
+        except ApiError as err:
+            LOGGER.debug("Services of %s are not available: %s", mask_vin(vin), err)
+
     async def _async_update_geofencing(self, coordinator: VehicleCoordinator) -> None:
-        """Request the last event of a zone. A vehicle without events is asked only once a day."""
+        """Request the last event of a zone.
+
+        A vehicle without events is asked every hour, one the service refuses once a day. A refusal for a
+        vehicle with a known event can be a short problem, so it is asked again after an hour.
+        """
         vin = coordinator.vin
         if time.monotonic() < self._next_geofencing.get(vin, 0.0):
             return
@@ -668,12 +698,13 @@ class Account:
         try:
             events = await self.rest.async_get_geofencing(vin)
         except RequestError:
-            self._next_geofencing[vin] = time.monotonic() + SLOW_INTERVAL
+            known = "geofencing_event" in coordinator.vehicle.attributes
+            self._next_geofencing[vin] = time.monotonic() + (GEOFENCING_EMPTY_INTERVAL if known else SLOW_INTERVAL)
             return
         if not isinstance(events, list) or not events or not isinstance(events[-1], dict):
             self._empty_geofencing[vin] = self._empty_geofencing.get(vin, 0) + 1
             if self._empty_geofencing[vin] >= GEOFENCING_EMPTY_ANSWERS:
-                self._next_geofencing[vin] = time.monotonic() + SLOW_INTERVAL
+                self._next_geofencing[vin] = time.monotonic() + GEOFENCING_EMPTY_INTERVAL
             return
         self._empty_geofencing[vin] = 0
         event = events[-1]

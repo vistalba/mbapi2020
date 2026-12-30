@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -63,6 +63,8 @@ def _build(name: str, vehicle: Vehicle | None = None, *, check: bool = False, **
             {"front_left": True, "rear_left": False},
             {"zev_precondition_configure_seats": {"front_left": True, "rear_left": False}},
         ),
+        ("theft_alarm_stop", {}, {"theftalarm_stop": {}}),
+        ("interior_monitoring_take_picture", {}, {"interior_monitoring_take_picture": {}}),
         ("preheat_stop", {}, {"zev_preconditioning_stop": {"type": "now"}}),
         ("preheat_start", {"type": 1}, {"zev_preconditioning_start": {"type": "immediate"}}),
         (
@@ -289,8 +291,10 @@ ACTIONS: dict[str, dict[str, Any]] = {
     "doors_unlock": {},
     "engine_start": {},
     "engine_stop": {},
+    "exterior_monitoring_take_picture": {},
     "hv_battery_start_conditioning": {},
     "hv_battery_stop_conditioning": {},
+    "interior_monitoring_take_picture": {},
     "preconditioning_configure": {"departure_time_mode": 1, "departure_time": 400},
     "preconditioning_configure_seats": {"front_left": True},
     "preheat_start": {"type": 0},
@@ -302,6 +306,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
     "sunroof_open": {},
     "sunroof_tilt": {},
     "temperature_configure": {"front_left": 21.5},
+    "theft_alarm_stop": {},
     "windows_close": {},
     "windows_move": {"front_left": 50},
     "windows_open": {},
@@ -491,6 +496,66 @@ async def test_windows(hass: HomeAssistant, server: MercedesServer, add_entry: A
     assert server.commands[-1]["windows_move"]["front_left"] == 30
 
 
+async def test_windows_the_vehicle_does_not_have(
+    hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry
+) -> None:
+    """A coupe has no covers for the rear windows, and moves only the others."""
+    server.vehicles[VIN]["windowstatusrearleft"] = {"nil_value": True, "status": 4}
+    server.vehicles[VIN]["windowstatusrearright"] = {"nil_value": True, "status": 1}
+    server.command_names.remove("WINDOWS_OPEN")
+    await add_entry({CONF_PIN: "1234"})
+    assert {state.entity_id for state in hass.states.async_all("cover")} == {
+        "cover.zh_1_windows",
+        "cover.zh_1_window_front_left",
+        "cover.zh_1_window_front_right",
+        "cover.zh_1_window_rear_right",
+    }
+    await hass.services.async_call("cover", "open_cover", {"entity_id": "cover.zh_1_windows"}, blocking=True)
+    assert server.commands[-1]["windows_move"] == {
+        "pin": "1234",
+        "front_left": 100,
+        "front_right": 100,
+        "rear_right": 100,
+    }
+
+
+def test_next_picture() -> None:
+    """One picture is possible every five minutes, and two per hour."""
+    assert commands.next_picture([]) is None
+    assert commands.next_picture([NOW]) == NOW + timedelta(minutes=5)
+    assert commands.next_picture([NOW, NOW + timedelta(minutes=10)]) == NOW + timedelta(hours=1)
+    assert commands.next_picture([NOW, NOW + timedelta(minutes=58)]) == NOW + timedelta(minutes=63)
+
+
+async def test_pictures(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """A picture that is too early is refused. One the vehicle has refused does not count."""
+    entry = await add_entry()
+    device = {"device_id": _device(hass, entry.entry_id)}
+    exterior, interior = "exterior_monitoring_take_picture", "interior_monitoring_take_picture"
+
+    async def _take(name: str) -> None:
+        """Request a picture."""
+        await hass.services.async_call(DOMAIN, name, device, blocking=True)
+
+    server.command_result = "FAILED"
+    with pytest.raises(HomeAssistantError) as err:
+        await _take(exterior)
+    assert err.value.translation_key == "command_failed"
+    server.command_result = "FINISHED"
+    await _take(exterior)
+    with pytest.raises(ServiceValidationError) as refused:
+        await _take(exterior)
+    assert refused.value.translation_key == "picture_limit"
+    await _take(interior)
+    assert len(server.commands) == 3
+    taken = entry.runtime_data.vehicles[VIN]._pictures[exterior]
+    taken[:] = [moment - timedelta(minutes=6) for moment in taken]
+    await _take(exterior)
+    with pytest.raises(ServiceValidationError):
+        await _take(exterior)
+    assert len(server.commands) == 4
+
+
 async def test_number(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
     """The target has the limits of the vehicle."""
     await add_entry()
@@ -509,8 +574,11 @@ async def test_buttons(hass: HomeAssistant, server: MercedesServer, add_entry: A
         await hass.services.async_call("button", "press", {"entity_id": state.entity_id}, blocking=True)
     kinds = [set(command) - {"vin", "request_id"} for command in server.commands]
     assert sorted(kind.pop() for kind in kinds) == [
+        "exterior_monitoring_take_picture",
+        "interior_monitoring_take_picture",
         "sigpos_start",
         "sigpos_start",
+        "theftalarm_stop",
         "windows_ventilate",
         "zev_preconditioning_start",
         "zev_preconditioning_stop",

@@ -25,6 +25,18 @@ class MercedesButtonDescription(ButtonEntityDescription):
 
 BUTTONS = (
     MercedesButtonDescription(
+        key="btn_exterior_monitoring_take_picture",
+        translation_key="btn_exterior_monitoring_take_picture",
+        feature="EXTERIOR_MONITORING_TAKE_PICTURE",
+        command="exterior_monitoring_take_picture",
+    ),
+    MercedesButtonDescription(
+        key="btn_interior_monitoring_take_picture",
+        translation_key="btn_interior_monitoring_take_picture",
+        feature="INTERIOR_MONITORING_TAKE_PICTURE",
+        command="interior_monitoring_take_picture",
+    ),
+    MercedesButtonDescription(
         key="btn_preheat_start_now",
         translation_key="btn_preheat_start_now",
         feature="ZEV_PRECONDITIONING_START",
@@ -47,6 +59,12 @@ BUTTONS = (
         translation_key="btn_sigpos_start_now",
         feature="SIGPOS_START",
         command="sigpos_start",
+    ),
+    MercedesButtonDescription(
+        key="btn_theft_alarm_stop",
+        translation_key="btn_theft_alarm_stop",
+        feature="THEFTALARM_STOP",
+        command="theft_alarm_stop",
     ),
     MercedesButtonDescription(
         key="btn_windows_ventilate",

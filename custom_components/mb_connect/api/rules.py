@@ -31,6 +31,7 @@ UNIT_KEYS = (
     "electricity_consumption_unit",
     "combustion_consumption_unit",
     "speed_unit",
+    "temperature_unit",
 )
 # Days after which a departure repeats, for the modes in which it does: daily and weekly
 DEPARTURE_REPEAT = {1: 1, 2: 7}
@@ -234,6 +235,20 @@ def _battery_preconditioning(context: Context) -> Values:
         state = str(value.get("charging") or value.get("discharging") or "INACTIVE")
         value = state.removeprefix("DISCHARGING_").removeprefix("CHARGING_").lower()
     return {"hvBatteryPrecondState": _like(attribute, value)}
+
+
+def _battery_preconditioning_request(context: Context) -> Values:
+    """Return the answer to the last request to precondition the high-voltage battery.
+
+    Messages leave out STATE_OK, so a request without a status was accepted.
+    """
+    attribute = context.attribute("hvBatteryPrecondRequestState")
+    if not attribute:
+        return {}
+    value = attribute.get("value")
+    if isinstance(value, Mapping):
+        value = str(value.get("status") or "STATE_OK").removeprefix("STATE_").lower()
+    return {"hvBatteryPrecondRequestState": _like(attribute, value)}
 
 
 def _predicted_range(context: Context) -> Values:
@@ -501,6 +516,7 @@ NESTED = frozenset(
         "chargingPowerRestriction",
         "chargingPredictionMaxSoc",
         "endofchargetime",
+        "hvBatteryPrecondRequestState",
         "hvBatteryPrecondState",
         "nextDepartureTime",
         "precondStatus",
@@ -517,6 +533,7 @@ RULES: tuple[Callable[[Context], Values], ...] = (
     _charge_inlet,
     _power_restriction,
     _battery_preconditioning,
+    _battery_preconditioning_request,
     _predicted_range,
     _end_of_charge,
     _next_departure,

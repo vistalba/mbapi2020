@@ -299,6 +299,12 @@
       "distancezestart": {
         "name": "Zero-emission distance since start"
       },
+      "driventimezereset": {
+        "name": "Zero-emission driving time since reset"
+      },
+      "driventimezestart": {
+        "name": "Zero-emission driving time since start"
+      },
       "ecoscoreaccel": {
         "name": "Eco score acceleration"
       },
@@ -323,6 +329,26 @@
       "endofchargetime": {
         "name": "End of charge"
       },
+      "exteriormonitoringlastevent": {
+        "name": "Last event of the exterior monitoring"
+      },
+      "exteriormonitoringstatus": {
+        "name": "Exterior monitoring",
+        "state": {
+          "idle": "Idle",
+          "wake_up": "Waking up",
+          "request_submitted": "Request submitted",
+          "recording": "Recording",
+          "announce": "Announced",
+          "uploading": "Uploading",
+          "completed": "Completed",
+          "ae_request_denied": "Request denied",
+          "ae_incapable": "Not possible",
+          "ae_overruled": "Overruled",
+          "ae_play_protection_active": "Play protection active",
+          "ae_precondition_missing": "Precondition missing"
+        }
+      },
       "gainedrange": {
         "name": "Range gained since start of charging"
       },
@@ -335,8 +361,31 @@
       "handshakes_today": {
         "name": "Connections opened today"
       },
+      "hvbatteryprecondavailability": {
+        "name": "Battery preconditioning availability",
+        "state": {
+          "not_available": "Not available",
+          "fully_available": "Available",
+          "temporarily_not_available_low_soc": "Temporarily not available: state of charge low",
+          "temporarily_not_available_mechatronics": "Temporarily not available: vehicle systems",
+          "temporarily_not_available_battery_temperature": "Temporarily not available: battery temperature",
+          "limited_available_low_soc": "Limited: state of charge low",
+          "limited_available_mechatronics": "Limited: vehicle systems",
+          "limited_available_battery_temperature": "Limited: battery temperature"
+        }
+      },
       "hvbatteryprecondduration": {
         "name": "Battery preconditioning time remaining"
+      },
+      "hvbatteryprecondrequeststate": {
+        "name": "Battery preconditioning request",
+        "state": {
+          "ok": "Accepted",
+          "unspecified_error": "Unspecified error",
+          "conditioning_not_necessary": "Not necessary",
+          "time_not_sufficient": "Not enough time",
+          "battery_level_low": "State of charge low"
+        }
       },
       "hvbatteryprecondstate": {
         "name": "Battery preconditioning",
@@ -363,6 +412,28 @@
           "accessory": "Accessory",
           "on": "On",
           "start": "Start"
+        }
+      },
+      "interiormonitoringlastevent": {
+        "name": "Last event of the interior monitoring"
+      },
+      "interiormonitoringstatus": {
+        "name": "Interior monitoring",
+        "state": {
+          "idle": "Idle",
+          "wake_up": "Waking up",
+          "recording": "Recording",
+          "picture_taken": "Picture taken",
+          "announce": "Announced",
+          "uploading": "Uploading",
+          "completed": "Completed",
+          "camera_broken": "Camera broken",
+          "pipeline_error": "Processing error",
+          "memory_full": "Memory full",
+          "privacy_mode_active": "Privacy mode active",
+          "picture_taking_disabled": "Pictures disabled",
+          "active_burstmode": "Burst mode active",
+          "picture_taking_interrupted": "Picture interrupted"
         }
       },
       "interiorprotectionsensorstatus": {
@@ -426,6 +497,43 @@
       "lastparkevent": {
         "name": "Last park event"
       },
+      "lasttheftwarning": {
+        "name": "Last theft warning"
+      },
+      "lasttheftwarningreason": {
+        "name": "Last theft warning reason",
+        "state": {
+          "no_alarm": "No alarm",
+          "basis_alarm": "Basic alarm",
+          "door_front_left": "Door front left",
+          "door_front_right": "Door front right",
+          "door_rear_left": "Door rear left",
+          "door_rear_right": "Door rear right",
+          "hood": "Hood",
+          "decklid": "Deck lid",
+          "common_alm_in": "Common alarm input",
+          "panic": "Panic alarm",
+          "glovebox": "Glove box",
+          "centerbox": "Center box",
+          "rearbox": "Rear box",
+          "flip_window": "Flip window",
+          "sensor_vta": "VTA sensor",
+          "its": "Interior protection (ITS)",
+          "its_slv": "Interior protection (ITS_SLV)",
+          "tps": "Tow protection (TPS)",
+          "siren": "Siren",
+          "hold_com": "HOLD_COM",
+          "remote": "Remote",
+          "ext_its_1": "EXT_ITS_1",
+          "ext_its_2": "EXT_ITS_2",
+          "ext_its_3": "EXT_ITS_3",
+          "ext_its_4": "EXT_ITS_4",
+          "child_presence_1": "Child presence detection 1",
+          "child_presence_2": "Child presence detection 2",
+          "central_locking": "Central locking",
+          "ambiguous": "Ambiguous"
+        }
+      },
       "liquidconsumptionreset": {
         "name": "Fuel consumption since reset"
       },
@@ -461,6 +569,9 @@
       },
       "rangeliquid": {
         "name": "Fuel range"
+      },
+      "remotestarttemperature": {
+        "name": "Remote start temperature"
       },
       "renewals_today": {
         "name": "Sign-ins today"
@@ -536,6 +647,26 @@
           "closing_lifting": "Closing lifting"
         }
       },
+      "sunroofstatusfrontblind": {
+        "name": "Sunroof blind front",
+        "state": {
+          "intermediate": "Intermediate",
+          "open": "Open",
+          "closed": "Closed",
+          "opening": "Opening",
+          "closing": "Closing"
+        }
+      },
+      "sunroofstatusrearblind": {
+        "name": "Sunroof blind rear",
+        "state": {
+          "intermediate": "Intermediate",
+          "open": "Open",
+          "closed": "Closed",
+          "opening": "Opening",
+          "closing": "Closing"
+        }
+      },
       "tankleveladblue": {
         "name": "AdBlue level"
       },
@@ -572,8 +703,26 @@
           "deflation": "Deflation"
         }
       },
+      "towprotectionsensorstatus": {
+        "name": "Tow protection",
+        "state": {
+          "not_active_selected": "Not active, selected",
+          "not_active": "Not active",
+          "active": "Active",
+          "processing": "Processing"
+        }
+      },
       "used_hours": {
         "name": "Used hours"
+      },
+      "vehicletheftalarminactivereason": {
+        "name": "Theft alarm inactive reason",
+        "state": {
+          "no_error": "No error",
+          "siren_com": "No connection to the siren",
+          "siren_bat": "Siren battery",
+          "sensor": "Sensor"
+        }
       },
       "windowstatusfrontleft": {
         "name": "Window front left",
@@ -597,6 +746,14 @@
           "running": "Moving"
         }
       },
+      "windowstatusrearblind": {
+        "name": "Window blind rear",
+        "state": {
+          "intermediate": "Intermediate",
+          "open": "Open",
+          "closed": "Closed"
+        }
+      },
       "windowstatusrearleft": {
         "name": "Window rear left",
         "state": {
@@ -608,6 +765,14 @@
           "running": "Moving"
         }
       },
+      "windowstatusrearleftblind": {
+        "name": "Window blind rear left",
+        "state": {
+          "intermediate": "Intermediate",
+          "open": "Open",
+          "closed": "Closed"
+        }
+      },
       "windowstatusrearright": {
         "name": "Window rear right",
         "state": {
@@ -617,6 +782,14 @@
           "ventilating": "Ventilating",
           "intermediate_ventilating": "Intermediate ventilating",
           "running": "Moving"
+        }
+      },
+      "windowstatusrearrightblind": {
+        "name": "Window blind rear right",
+        "state": {
+          "intermediate": "Intermediate",
+          "open": "Open",
+          "closed": "Closed"
         }
       },
       "wiperhealthpercent": {
@@ -653,6 +826,9 @@
       },
       "remotestartactive": {
         "name": "Remote start"
+      },
+      "theftalarmactive": {
+        "name": "Theft alarm active"
       },
       "theftsystemarmed": {
         "name": "Theft alarm armed"
@@ -691,6 +867,12 @@
       }
     },
     "button": {
+      "btn_exterior_monitoring_take_picture": {
+        "name": "Take exterior picture"
+      },
+      "btn_interior_monitoring_take_picture": {
+        "name": "Take interior picture"
+      },
       "btn_preheat_start_now": {
         "name": "Start pre-entry climate control"
       },
@@ -702,6 +884,9 @@
       },
       "btn_sigpos_start_now": {
         "name": "Flash lights"
+      },
+      "btn_theft_alarm_stop": {
+        "name": "Stop theft alarm"
       },
       "btn_windows_ventilate": {
         "name": "Ventilate windows"
@@ -782,6 +967,9 @@
     },
     "nothing_to_do": {
       "message": "The action contains no change."
+    },
+    "picture_limit": {
+      "message": "The next picture is possible at {until}. Mercedes-Benz allows one every 5 minutes and two per hour."
     },
     "pin_required": {
       "message": "This command needs the security PIN. Store it in the options of the integration."
@@ -1107,6 +1295,16 @@
         }
       }
     },
+    "exterior_monitoring_take_picture": {
+      "name": "Take exterior picture",
+      "description": "Takes a picture of the surroundings. The picture is only available in the Mercedes-Benz app. Possible every 5 minutes and twice per hour.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The vehicle the action is for."
+        }
+      }
+    },
     "hv_battery_start_conditioning": {
       "name": "Start battery conditioning",
       "description": "Starts the conditioning of the high-voltage battery.",
@@ -1120,6 +1318,16 @@
     "hv_battery_stop_conditioning": {
       "name": "Stop battery conditioning",
       "description": "Stops the conditioning of the high-voltage battery.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The vehicle the action is for."
+        }
+      }
+    },
+    "interior_monitoring_take_picture": {
+      "name": "Take interior picture",
+      "description": "Takes a picture of the interior. The picture is only available in the Mercedes-Benz app. Possible every 5 minutes and twice per hour.",
       "fields": {
         "device_id": {
           "name": "Vehicle",
@@ -1340,6 +1548,16 @@
         "front_center": {
           "name": "Front center",
           "description": "Target temperature in degrees Celsius. Without a value it stays the same."
+        }
+      }
+    },
+    "theft_alarm_stop": {
+      "name": "Stop theft alarm",
+      "description": "Stops an active theft alarm. The alarm system stays armed.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The vehicle the action is for."
         }
       }
     },

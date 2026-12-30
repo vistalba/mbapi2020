@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .account import Account, MercedesConfigEntry
 from .api.attribute import Status
+from .api.enums import VSU_ENUM_VALUE_TO_INT
 from .api.model import Vehicle
 from .api.supervisor import State
 from .api.util import to_int
@@ -69,6 +70,17 @@ UNITS: Mapping[str, str] = {
 
 type Names = Mapping[int, str | None]
 
+
+def _states(prefix: str) -> dict[int, str]:
+    """Return the names in the message definition for the numbers of a state."""
+    states = {
+        number: name.removeprefix(prefix).lower()
+        for name, number in VSU_ENUM_VALUE_TO_INT.items()
+        if name.startswith(prefix)
+    }
+    return dict(sorted(states.items()))
+
+
 # Names for the numbers of Mercedes-Benz. None stands for a number that means "unknown"
 COUPLER: Names = {0: "plugged_both_sides", 1: "plugged_vehicle_side", 2: "not_plugged", 3: None, 4: "defect"}
 COUPLER_LOCK: Names = {0: "locked", 1: "unlocked", 2: None}
@@ -90,6 +102,7 @@ AUXILIARY_HEATING = {
     5: "post_ventilation",
     6: "auto_heating",
 }
+BLIND = {0: "intermediate", 1: "open", 2: "closed"}
 CHARGE_PROGRAM = {
     0: "standard",
     1: "instant",
@@ -152,8 +165,13 @@ CHARGING_STATUS: Names = {
 }
 DEPARTURE_MODE = {0: "disabled", 1: "daily", 2: "weekly", 3: "timer", 4: "intelligent"}
 IGNITION = {0: "locked", 1: "off", 2: "accessory", 4: "on", 5: "start"}
-INTERIOR_PROTECTION = {0: "not_active_selected", 1: "not_active", 2: "active", 3: "processing"}
+PROTECTION = {0: "not_active_selected", 1: "not_active", 2: "active", 3: "processing"}
 LOCK: Names = {0: "unlocked", 1: "locked_internal", 2: "locked", 3: "partly_unlocked", 4: None}
+ALARM_INACTIVE_REASON = _states("VEHICLE_THEFT_ALARM_INACTIVE_REASON_")
+BATTERY_PRECONDITIONING_AVAILABILITY = _states("HV_BATTERY_PRECOND_AVAILABILITY_")
+EXTERIOR_MONITORING = _states("EXM_")
+INTERIOR_MONITORING = _states("INM_")
+THEFT_WARNING_REASON = _states("LAST_THEFT_WARNING_REASON_")
 STARTER_BATTERY = {0: "green", 1: "yellow", 2: "red", 3: "orange", 4: "green_yellow"}
 SUNROOF = {
     0: "closed",
@@ -170,6 +188,7 @@ SUNROOF = {
     11: "opening_lifting",
     12: "closing_lifting",
 }
+SUNROOF_BLIND = {**BLIND, 3: "opening", 4: "closing"}
 TIRE_WARNING = {0: "no_warning", 1: "soft_warning", 2: "low_pressure", 3: "deflation"}
 VEHICLE_CONNECTION: Names = {0: None, 1: "connected", 2: "reconnected", 3: "disconnected", 4: "unplanned_disconnect"}
 BATTERY_PRECONDITIONING = (
@@ -182,6 +201,13 @@ BATTERY_PRECONDITIONING = (
     "cooling_successful",
     "cooling_not_sufficient",
     "cooling_recommendation",
+)
+BATTERY_PRECONDITIONING_REQUEST = (
+    "ok",
+    "unspecified_error",
+    "conditioning_not_necessary",
+    "time_not_sufficient",
+    "battery_level_low",
 )
 COMMAND_STATES = (
     "initiation",
@@ -346,6 +372,19 @@ def _tire(key: str, attribute: str) -> MercedesSensorDescription:
     )
 
 
+def _minutes(key: str, attribute: str) -> MercedesSensorDescription:
+    """Return the description of a sensor with a duration in minutes."""
+    return MercedesSensorDescription(
+        key=key,
+        translation_key=key,
+        attribute=attribute,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+    )
+
+
 def _time(
     key: str,
     attribute: str,
@@ -444,15 +483,19 @@ SENSORS = (
     _time("nextdeparturetime", "nextDepartureTime", extra=("nextDepartureTimeWeekday",)),
     _text("departuretime", "departuretime", display=True, extra=("departureTimeWeekday",)),
     _text("hvbatteryprecondstate", "hvBatteryPrecondState", BATTERY_PRECONDITIONING),
-    MercedesSensorDescription(
-        key="hvbatteryprecondduration",
-        translation_key="hvbatteryprecondduration",
-        attribute="hvBatteryPrecondDuration",
-        device_class=SensorDeviceClass.DURATION,
-        state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        suggested_display_precision=0,
+    _named(
+        "hvbatteryprecondavailability",
+        "hvBatteryPrecondAvailability",
+        BATTERY_PRECONDITIONING_AVAILABILITY,
+        diagnostic=True,
     ),
+    _text(
+        "hvbatteryprecondrequeststate",
+        "hvBatteryPrecondRequestState",
+        BATTERY_PRECONDITIONING_REQUEST,
+        diagnostic=True,
+    ),
+    _minutes("hvbatteryprecondduration", "hvBatteryPrecondDuration"),
     _percent("hvbatterystateofhealth", "hvBatteryStateOfHealth", diagnostic=True),
     _text("smartcharginglocation", "smartChargingLocation"),
     _text("smartchargingstation", "smartChargingStation"),
@@ -538,6 +581,8 @@ SENSORS = (
     _distance("distancereset", "distanceReset", extra=("drivenTimeReset",)),
     _distance("distancezestart", "distanceZEStart", extra=("drivenTimeZEStart",)),
     _distance("distancezereset", "distanceZEReset", extra=("drivenTimeZEReset",)),
+    _minutes("driventimezestart", "drivenTimeZEStart"),
+    _minutes("driventimezereset", "drivenTimeZEReset"),
     _percent("ecoscoretotal", "ecoscoretotal", display=True),
     _percent("ecoscoreaccel", "ecoscoreaccel", display=True),
     _percent("ecoscoreconst", "ecoscoreconst", display=True),
@@ -583,14 +628,43 @@ SENSORS = (
         ),
     ),
     _named("sunroofstatus", "sunroofstatus", SUNROOF),
+    _named("sunroofstatusfrontblind", "sunroofStatusFrontBlind", SUNROOF_BLIND),
+    _named("sunroofstatusrearblind", "sunroofStatusRearBlind", SUNROOF_BLIND),
     _named("windowstatusfrontleft", "windowstatusfrontleft", WINDOW),
     _named("windowstatusfrontright", "windowstatusfrontright", WINDOW),
     _named("windowstatusrearleft", "windowstatusrearleft", WINDOW),
     _named("windowstatusrearright", "windowstatusrearright", WINDOW),
-    _named("interiorprotectionsensorstatus", "interiorProtectionSensorStatus", INTERIOR_PROTECTION),
+    _named("windowstatusrearblind", "windowStatusRearBlind", BLIND),
+    _named("windowstatusrearleftblind", "windowStatusRearLeftBlind", BLIND),
+    _named("windowstatusrearrightblind", "windowStatusRearRightBlind", BLIND),
+    # Protection
+    _named("interiorprotectionsensorstatus", "interiorProtectionSensorStatus", PROTECTION),
+    _named("towprotectionsensorstatus", "towProtectionSensorStatus", PROTECTION),
+    _time("lasttheftwarning", "lastTheftWarning", _from_epoch),
+    _named("lasttheftwarningreason", "lastTheftWarningReason", THEFT_WARNING_REASON),
+    _named(
+        "vehicletheftalarminactivereason",
+        "vehicleTheftAlarmInactiveReason",
+        ALARM_INACTIVE_REASON,
+        diagnostic=True,
+    ),
+    _named("exteriormonitoringstatus", "exteriorMonitoringStatus", EXTERIOR_MONITORING),
+    _time("exteriormonitoringlastevent", "exteriorMonitoringLastEvent", _from_epoch),
+    _named("interiormonitoringstatus", "interiorMonitoringStatus", INTERIOR_MONITORING),
+    _time("interiormonitoringlastevent", "interiorMonitoringLastEvent", _from_epoch),
     _time("lastparkevent", "lastParkEvent", _from_epoch, extra=("parkEventLevel", "parkEventType")),
     _text("geofencing_violation", "geofencing_event", extra=("geofencing_zone",)),
     # Climate
+    MercedesSensorDescription(
+        key="remotestarttemperature",
+        translation_key="remotestarttemperature",
+        attribute="remoteStartTemperature",
+        display=True,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        suggested_display_precision=1,
+    ),
     _named(
         "auxheatstatus",
         "auxheatstatus",

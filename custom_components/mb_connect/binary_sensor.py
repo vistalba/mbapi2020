@@ -171,6 +171,11 @@ BINARY_SENSORS = (
             "towSensor",
         ),
     ),
+    MercedesBinarySensorDescription(
+        key="theftalarmactive",
+        translation_key="theftalarmactive",
+        attribute="theftAlarmActive",
+    ),
     _problem("hvbatterythermalwarning", "hvBatteryThermalPropagationEvent", {"2": True}),
     _problem("liquidrangecritical", "liquidRangeCritical"),
     _problem(

@@ -270,6 +270,16 @@ engine_stop:
             - integration: mb_connect
               manufacturer: Mercedes-Benz
 
+exterior_monitoring_take_picture:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
 hv_battery_start_conditioning:
   fields:
     device_id:
@@ -281,6 +291,16 @@ hv_battery_start_conditioning:
               manufacturer: Mercedes-Benz
 
 hv_battery_stop_conditioning:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
+interior_monitoring_take_picture:
   fields:
     device_id:
       required: true
@@ -824,6 +844,16 @@ temperature_configure:
               label: "28 °C"
             - value: "30"
               label: "High"
+
+theft_alarm_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
 
 week_profile_configure:
   fields:

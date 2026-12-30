@@ -77,8 +77,10 @@ COMMANDS: Final[dict[str, VolDictType]] = {
     "doors_unlock": PIN,
     "engine_start": PIN,
     "engine_stop": {},
+    "exterior_monitoring_take_picture": {},
     "hv_battery_start_conditioning": {},
     "hv_battery_stop_conditioning": {},
+    "interior_monitoring_take_picture": {},
     "preconditioning_configure": {
         probatio.Required("departure_time_mode", default=0): _whole(0, 2),
         probatio.Optional("departure_time", default=0): MINUTES,
@@ -97,6 +99,7 @@ COMMANDS: Final[dict[str, VolDictType]] = {
     "sunroof_open": PIN,
     "sunroof_tilt": PIN,
     "temperature_configure": {probatio.Optional(zone): TEMPERATURE for zone in ZONES},
+    "theft_alarm_stop": {},
     "week_profile_configure": {
         probatio.Required("operation"): probatio.In(("add", "update", "delete")),
         probatio.Optional("identifier"): probatio.All(probatio.Coerce(int), probatio.Range(min=0)),

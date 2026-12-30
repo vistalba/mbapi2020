@@ -12,16 +12,18 @@ from google.protobuf.message import DecodeError, Message
 from .command_errors import explain_command_error
 from .errors import TemporaryError
 from .normalize import normalize_status
-from .proto import client_pb2, vehicle_events_pb2
+from .proto import client_pb2, service_activation_pb2, vehicle_events_pb2
 
 # The generated modules have no types
 client: Any = client_pb2
 events: Any = vehicle_events_pb2
+service_activation: Any = service_activation_pb2
 
 # Mercedes-Benz sends every message again that is not acknowledged. This is the acknowledgment for each kind.
 ACKNOWLEDGMENTS = {
     "vepUpdates": "acknowledge_vep_updates_by_vin",
-    "service_status_updates": "acknowledge_service_status_update",
+    "service_status_update": "acknowledge_service_status_update",
+    "service_status_updates": "acknowledge_service_status_updates_by_vin",
     "user_data_update": "acknowledge_user_data_update",
     "user_vehicle_auth_changed_update": "acknowledge_user_vehicle_auth_changed_update",
     "user_picture_update": "acknowledge_user_picture_update",
@@ -70,6 +72,8 @@ class Inbound:
     answer: bytes | None = None
     vehicles: list[VehicleUpdate] = field(default_factory=list)
     commands: list[CommandUpdate] = field(default_factory=list)
+    # Status of the Mercedes me services by the VIN and the number of the service
+    services: dict[str, dict[int, str]] = field(default_factory=dict)
     changed_capabilities: str | None = None
     vehicles_changed: bool = False
 
@@ -98,6 +102,10 @@ def read(message: Any) -> Inbound:
         inbound.vehicles = [read_status(update, vin) for vin, update in sorted(content.vehicle_status_updates.items())]
     elif kind == "apptwin_command_status_updates_by_vin":
         inbound.commands = _read_commands(_as_dict(content))
+    elif kind == "service_status_updates":
+        inbound.services = {vin: _read_services(update) for vin, update in content.updates.items()}
+    elif kind == "service_status_update":
+        inbound.services = {content.vin: _read_services(content)}
     elif kind == "command_capabilities_update":
         inbound.changed_capabilities = content.fin_or_vin
     elif kind == "user_vehicle_auth_changed_update":
@@ -130,6 +138,15 @@ def _answer(message: Any, kind: str) -> bytes | None:
     else:
         return None
     return bytes(answer.SerializeToString())
+
+
+def _read_services(update: Any) -> dict[int, str]:
+    """Return the status of the services in a message. One that is not in the definition stays a number."""
+    names = service_activation.ServiceStatus.DESCRIPTOR.values_by_number
+    return {
+        service: names[status].name.removeprefix("SERVICE_STATUS_") if status in names else str(status)
+        for service, status in update.updates.items()
+    }
 
 
 def _read_commands(content: Mapping[str, Any]) -> list[CommandUpdate]:

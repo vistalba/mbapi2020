@@ -5,6 +5,7 @@ They work also for an entry that cannot be set up, because the records matter mo
 
 from __future__ import annotations
 
+from dataclasses import asdict
 import time
 from typing import Any
 
@@ -109,6 +110,7 @@ def _describe(vehicle: Vehicle) -> dict[str, Any]:
         "full_updates": vehicle.full_updates,
         "partial_updates": vehicle.partial_updates,
         "unknown": [finding.as_dict() for finding in vehicle.unknown.values()],
+        "services": [{"id": number, **asdict(service)} for number, service in sorted(vehicle.services.items())],
         "features": dict(sorted(vehicle.features.items())),
         "commands": [
             anonymize({key: value for key, value in command.items() if key not in SKIPPED})

@@ -31,12 +31,15 @@ COMMANDS = (
     "DOORS_UNLOCK",
     "ENGINE_START",
     "ENGINE_STOP",
+    "EXTERIOR_MONITORING_TAKE_PICTURE",
     "HVBATTERY_START_CONDITIONING",
     "HVBATTERY_STOP_CONDITIONING",
+    "INTERIOR_MONITORING_TAKE_PICTURE",
     "SUNROOF_CLOSE",
     "SUNROOF_LIFT",
     "SUNROOF_OPEN",
     "TEMPERATURE_CONFIGURE",
+    "THEFTALARM_STOP",
     "WEEK_PROFILE_CONFIGURE_V2",
     "WINDOWS_CLOSE",
     "WINDOWS_OPEN",
@@ -115,6 +118,16 @@ class MercedesServer:
         self.vehicles: dict[str, dict[str, dict[str, Any]]] = {VIN: {k: dict(v) for k, v in ATTRIBUTES.items()}}
         self.command_names = list(COMMANDS)
         self.sessions: list[dict[str, Any]] = []
+        self.services: list[dict[str, Any]] = [
+            {
+                "id": 882,
+                "name": "Test service",
+                "activationStatus": "ACTIVE",
+                "rights": ["READ"],
+                "licenseInformation": {"expiryDate": "2027-10-04", "expiresSoon": False},
+            },
+            {"name": "without a number"},
+        ]
         self.geofencing: list[dict[str, Any]] = []
         # Part of a path and the answer: HTTP status, JSON
         self.answers: dict[str, tuple[int, Any]] = {}
@@ -214,6 +227,8 @@ class MercedesServer:
             return web.json_response({"features": FEATURES, "vehicle": vehicle})
         if path.endswith("/capabilities/commands"):
             return web.json_response({"commands": self._commands()})
+        if path.endswith("/services"):
+            return web.json_response({"groups": [{"group": "SAFETY", "services": self.services}]})
         if path.endswith("/violations"):
             return web.json_response(self.geofencing)
         if path == "/v2/transactions/charging":

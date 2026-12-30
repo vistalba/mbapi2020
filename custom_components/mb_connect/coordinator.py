@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -76,6 +77,8 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
         self.account = account
         self.data = self.vehicle = vehicle
         self._pending: dict[str, _Pending] = {}
+        # Times of the requested pictures, by the command
+        self._pictures: dict[str, list[datetime]] = {}
         self._structure: tuple[frozenset[str], frozenset[str]] | None = None
 
     @property
@@ -144,6 +147,38 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
         except CommandError as err:
             raise self._as_home_assistant_error(err) from err
 
+        if name not in commands.PICTURE_COMMANDS:
+            return await self._async_send(name, command, on_sent)
+        # The request counts from the start, so that a second one cannot slip through
+        requested = self._note_picture(name)
+        try:
+            return await self._async_send(name, command, on_sent)
+        except HomeAssistantError:
+            # There is no picture
+            self._pictures[name].remove(requested)
+            raise
+
+    def _note_picture(self, name: str) -> datetime:
+        """Note a request for a picture. Refuse one that the app would not send yet.
+
+        Pictures requested in the app or before the start of the integration are not known.
+        """
+        now = dt_util.utcnow()
+        earlier = self._pictures.setdefault(name, [])
+        possible = commands.next_picture(earlier)
+        if possible is not None and now < possible:
+            # Rounded up, because the time is shown without seconds
+            until = dt_util.as_local(possible + timedelta(seconds=59)).strftime("%H:%M")
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="picture_limit", translation_placeholders={"until": until}
+            )
+        self._pictures[name] = [*earlier[1 - commands.PICTURES_PER_PERIOD :], now]
+        return now
+
+    async def _async_send(
+        self, name: str, command: commands.Command, on_sent: Callable[[], None] | None
+    ) -> CommandResult:
+        """Send a message and wait for the result."""
         pending = _Pending(name, self.hass.loop.create_future())
         # It is registered first, because the answer can be faster than the end of the sending
         self._pending[command.request_id] = pending

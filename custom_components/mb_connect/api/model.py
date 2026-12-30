@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
 from .attribute import Attribute, Source, Status
 from .rules import derive
 from .unknown import Finding
+from .util import to_int
 
 # Mercedes-Benz sends only the code of the line
 LINES = {"950": "AMG Line"}
@@ -27,6 +28,18 @@ class LastCommand:
     error_message: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Service:
+    """A Mercedes me service of a vehicle. A message contains only the status."""
+
+    title: str | None = None
+    group: str | None = None
+    status: str | None = None
+    rights: tuple[str, ...] = ()
+    license_expiry: str | None = None
+    license_expires_soon: bool | None = None
+
+
 @dataclass(slots=True)
 class Vehicle:
     """A vehicle with its values and capabilities."""
@@ -41,6 +54,8 @@ class Vehicle:
     features: dict[str, bool] = field(default_factory=dict)
     commands: list[dict[str, Any]] = field(default_factory=list)
     attributes: dict[str, Attribute] = field(default_factory=dict)
+    # Mercedes me services by their number
+    services: dict[int, Service] = field(default_factory=dict)
     last_command: LastCommand | None = None
     last_update: datetime | None = None
     last_source: Source | None = None
@@ -69,6 +84,33 @@ class Vehicle:
                 description = LINES.get(code, "")
             if description or code:
                 self.equipment[key] = description or code
+
+    def set_services(self, answer: Any) -> None:
+        """Take over the services. Texts, images and links for the app are left out."""
+        if not isinstance(answer, Mapping):
+            return
+        services = {}
+        for group in _dicts(answer.get("groups")):
+            for service in _dicts(group.get("services")):
+                if (number := to_int(service.get("id"))) is None:
+                    continue
+                expiry = service.get("licenseInformation")
+                expiry = expiry if isinstance(expiry, Mapping) else {}
+                rights = service.get("rights")
+                services[number] = Service(
+                    title=service.get("name"),
+                    group=group.get("group"),
+                    status=service.get("activationStatus"),
+                    rights=tuple(map(str, rights)) if isinstance(rights, list) else (),
+                    license_expiry=expiry.get("expiryDate"),
+                    license_expires_soon=expiry.get("expiresSoon"),
+                )
+        self.services = services
+
+    def update_services(self, status: Mapping[int, str]) -> None:
+        """Take over the new status of some services."""
+        for number, name in status.items():
+            self.services[number] = replace(self.services.get(number, Service()), status=name)
 
     def apply(self, raw: Mapping[str, Any], *, full: bool, source: Source, now: datetime) -> bool:
         """Take over the attributes of a message, True if a value changed.
@@ -130,6 +172,11 @@ class Vehicle:
     def is_charging(self) -> bool:
         """Return whether the vehicle is charging."""
         return str(self.value("chargingactive")).lower() in ("true", "1")
+
+    def has_sent_since(self, moment: float) -> bool:
+        """Return whether a value of the vehicle is newer. Without any time it counts as new."""
+        newest = max((attribute.timestamp for attribute in self.attributes.values()), default=0)
+        return not newest or newest >= moment
 
     # Capabilities
 
@@ -218,6 +265,11 @@ class Vehicle:
         return lowest, highest, step
 
 
+def _dicts(value: Any) -> list[Mapping[str, Any]]:
+    """Return the readable items of a list."""
+    return [item for item in value if isinstance(item, Mapping)] if isinstance(value, list) else []
+
+
 # A full message without these says nothing about them. They come from a rule that keeps the last value.
 KEPT_WITHOUT_VALUE = frozenset(
     {
@@ -231,6 +283,7 @@ KEPT_WITHOUT_VALUE = frozenset(
         "endofchargetime",
         "geofencing_event",
         "geofencing_zone",
+        "hvBatteryPrecondRequestState",
         "hvBatteryPrecondState",
         "max_soc",
         "nextDepartureTime",

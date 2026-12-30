@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -63,6 +65,60 @@ async def test_combustion_vehicle(hass: HomeAssistant, server: MercedesServer, a
     # New values bring new entities
     await _update(hass, server, soc=50)
     assert _state(hass, "sensor", "soc").state == "50"
+
+
+async def test_protection_and_monitoring(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """The states have names, and an event that never happened is unknown."""
+    server.vehicles[VIN] |= {
+        "theftAlarmActive": {"bool_value": True},
+        "lastTheftWarning": {"int_value": 1791100800},
+        "lastTheftWarningReason": {"int_value": 17},
+        "towProtectionSensorStatus": {"int_value": 2},
+        "vehicleTheftAlarmInactiveReason": {"int_value": 2},
+        "exteriorMonitoringStatus": {"int_value": 101},
+        "exteriorMonitoringLastEvent": {"int_value": 1791100800},
+        "interiorMonitoringStatus": {"int_value": 3},
+        "interiorMonitoringLastEvent": {"int_value": 0},
+        "hvBatteryPrecondAvailability": {"int_value": 2},
+        "sunroofStatusFrontBlind": {"int_value": 4},
+        "sunroofStatusRearBlind": {"nil_value": True, "status": 4},
+        "windowStatusRearBlind": {"int_value": 2},
+        "drivenTimeZEReset": {"int_value": 90},
+        "remoteStartTemperature": {
+            "double_value": 21.5,
+            "temperature_unit": "CELSIUS",
+            "display_value": "21.5",
+        },
+    }
+    await add_entry()
+    assert _state(hass, "binary_sensor", "theftalarmactive").state == "on"
+    for key, state in {
+        "lasttheftwarning": "2026-10-04T08:00:00+00:00",
+        "lasttheftwarningreason": "door_front_left",
+        "towprotectionsensorstatus": "active",
+        "vehicletheftalarminactivereason": "siren_bat",
+        "exteriormonitoringstatus": "ae_request_denied",
+        "exteriormonitoringlastevent": "2026-10-04T08:00:00+00:00",
+        "interiormonitoringstatus": "picture_taken",
+        "interiormonitoringlastevent": "unknown",
+        "hvbatteryprecondavailability": "temporarily_not_available_low_soc",
+        "sunroofstatusfrontblind": "closing",
+        "windowstatusrearblind": "closed",
+        "driventimezereset": "90",
+        "remotestarttemperature": "21.5",
+    }.items():
+        assert _state(hass, "sensor", key).state == state, key
+    assert _state(hass, "sensor", "sunroofstatusrearblind") is None
+    assert _state(hass, "sensor", "windowstatusrearleftblind") is None
+
+
+def test_states_are_translated() -> None:
+    """Every state of a list has a text in both complete languages."""
+    for language in ("en", "de"):
+        path = Path(__file__).parents[1] / "custom_components" / DOMAIN / "translations" / f"{language}.json"
+        texts = json.loads(path.read_text())["entity"]["sensor"]
+        for description in SENSORS:
+            assert set(texts[description.key].get("state", ())) == set(description.options or ()), description.key
 
 
 async def test_miles(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:

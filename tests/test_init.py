@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from pathlib import Path
 import time
@@ -16,6 +17,7 @@ from custom_components.mb_connect.api.budget import Block
 from custom_components.mb_connect.api.errors import AuthError, RequestError
 from custom_components.mb_connect.api.messages import events
 from custom_components.mb_connect.const import DOMAIN
+from custom_components.mb_connect.diagnostics import async_get_config_entry_diagnostics
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -96,6 +98,29 @@ async def test_options_keep_the_connection(hass: HomeAssistant, server: Mercedes
     hass.config_entries.async_update_entry(entry, options={"pause_hour": 4})
     await wait_for(lambda: VIN in entry.runtime_data.vehicles)
     assert server.handshakes == 1
+
+
+async def test_options_during_a_check(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """New options do not wait for the next minute if a check is running."""
+    entry = await add_entry({"excluded_vehicles": [VIN]})
+    account = entry.runtime_data
+    await wait_for(lambda: not account._is_checking)
+    release = asyncio.Event()
+
+    async def _update(*_args: object, **_options: object) -> bool:
+        """Take a while."""
+        await release.wait()
+        return False
+
+    with patch.object(account.charging, "async_update", _update):
+        check = hass.async_create_task(account._async_minute())
+        await wait_for(lambda: account._is_checking)
+        hass.config_entries.async_update_entry(entry, options={})
+        await asyncio.sleep(0.05)
+        assert not account.vehicles
+        release.set()
+        await check
+    assert VIN in account.vehicles
 
 
 async def test_remove_deletes_files(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
@@ -260,6 +285,60 @@ async def test_geofencing(hass: HomeAssistant, server: MercedesServer, add_entry
     assert [state for state in hass.states.async_all("sensor") if state.entity_id.startswith("sensor.zh_1_geofenc")]
 
 
+async def test_geofencing_is_asked_again(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """Without an event the next request follows in an hour, after a refusal the next day."""
+    account = (await add_entry()).runtime_data
+    (vehicle,) = account.vehicles.values()
+    await wait_for(lambda: not account._is_checking)
+
+    async def _wait() -> float:
+        """Ask once and return the time until the next request."""
+        account._next_geofencing.clear()
+        await account._async_update_geofencing(vehicle)
+        return round((account._next_geofencing[VIN] - time.monotonic()) / 60)
+
+    account._empty_geofencing.clear()
+    assert [await _wait() for _ in range(3)] == [5, 5, 60]
+    server.answers["/violations"] = (403, {})
+    assert await _wait() == 24 * 60
+    del server.answers["/violations"]
+    server.geofencing = [{"type": "ENTER", "snapshot": {"name": "Home"}}]
+    assert await _wait() == 5
+    server.answers["/violations"] = (403, {})
+    assert await _wait() == 60
+
+
+async def test_mercedes_me_services(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """The diagnostics list the services with their current status."""
+    entry = await add_entry()
+    account = entry.runtime_data
+    vehicle = account.vehicles[VIN].vehicle
+    await wait_for(lambda: vehicle.services)
+    updates = {vin: {"vin": vin, "updates": {882: 2}} for vin in (VIN, "W1N0000000T000009")}
+    content = {"service_status_updates": {"sequence_number": 5, "updates": updates}}
+    await server.sockets[0].send_bytes(ParseDict(content, events.PushMessage()).SerializeToString())
+    await wait_for(lambda: vehicle.services[882].status == "INACTIVE")
+    await wait_for(lambda: "acknowledge_service_status_updates_by_vin" in str(server.received))
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert data["vehicles"][0]["services"] == [
+        {
+            "id": 882,
+            "title": "Test service",
+            "group": "SAFETY",
+            "status": "INACTIVE",
+            "rights": ["READ"],
+            "license_expiry": "2027-10-04",
+            "license_expires_soon": False,
+        }
+    ]
+    # A refusal changes nothing, and nobody has to sign in again
+    server.answers["/services"] = (401, {})
+    account._next_services.clear()
+    await account._async_update_services(account.vehicles[VIN])
+    assert vehicle.services
+    assert not hass.config_entries.flow.async_progress()
+
+
 @pytest.mark.parametrize("region", ["north_america", "asia_pacific"])
 async def test_other_regions(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry, region: str) -> None:
     """The other regions with a password work the same way."""
@@ -377,6 +456,9 @@ async def test_vehicle_unknown_to_the_service(hass: HomeAssistant, server: Merce
         await entry.runtime_data._async_pull()
     entry.runtime_data.vehicles[VIN].vehicle.attributes["ignitionstate"] = Attribute(4)
     assert entry.runtime_data._vehicles_state() == "driving"
+    # A vehicle that has stopped sending does not count
+    with patch.object(account_module, "DRIVING_SILENCE", -60):
+        assert entry.runtime_data._vehicles_state() == "parked"
 
 
 async def test_platform_failure(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:

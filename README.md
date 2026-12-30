@@ -88,11 +88,11 @@ command. Rarely needed ones are disabled at first.
 
 | Platform | Content |
 |---|---|
-| Sensor | State of charge, ranges, charging, consumption, trips, tire pressure, ignition, maintenance and more |
-| Binary sensor | Doors, windows, locks, charge flap, warnings |
+| Sensor | State of charge, ranges, charging, consumption, trips, tire pressure, ignition, protection and monitoring, blinds, maintenance and more |
+| Binary sensor | Doors, windows, locks, charge flap, theft alarm, warnings |
 | Lock | Lock and unlock the vehicle |
 | Switch | Pre-entry climate control, auxiliary heating |
-| Button | Pre-entry climate control, lights, horn |
+| Button | Pre-entry climate control, lights, horn, pictures of the monitoring, stop the theft alarm |
 | Cover | Single windows |
 | Number | Target state of charge |
 | Device tracker | Position |
@@ -120,8 +120,10 @@ Most commands need a vehicle as a device. An action fails with a message if the 
 | `mb_connect.download_images` | Stores the images of the vehicle as a zip file in the folder mb_connect of the configuration. |
 | `mb_connect.engine_start` | Starts the engine. |
 | `mb_connect.engine_stop` | Stops the engine. |
+| `mb_connect.exterior_monitoring_take_picture` | Takes a picture of the surroundings. |
 | `mb_connect.hv_battery_start_conditioning` | Starts the conditioning of the high-voltage battery. |
 | `mb_connect.hv_battery_stop_conditioning` | Stops the conditioning of the high-voltage battery. |
+| `mb_connect.interior_monitoring_take_picture` | Takes a picture of the interior. |
 | `mb_connect.preconditioning_configure` | Sets how the pre-entry climate control follows the departure time. |
 | `mb_connect.preconditioning_configure_seats` | Chooses the seats for the pre-entry climate control. |
 | `mb_connect.preheat_start` | Starts the pre-entry climate control. |
@@ -134,11 +136,17 @@ Most commands need a vehicle as a device. An action fails with a message if the 
 | `mb_connect.sunroof_open` | Opens the sunroof. |
 | `mb_connect.sunroof_tilt` | Tilts the sunroof. |
 | `mb_connect.temperature_configure` | Sets the target temperatures of the climate zones. |
+| `mb_connect.theft_alarm_stop` | Stops an active theft alarm. The alarm system stays armed. |
 | `mb_connect.week_profile_configure` | Adds, changes or deletes an entry of the weekly departure profile. |
 | `mb_connect.windows_close` | Closes all windows. |
 | `mb_connect.windows_move` | Moves single windows to a position. |
 | `mb_connect.windows_open` | Opens all windows. |
 | `mb_connect.windows_ventilate` | Opens all windows a little. |
+
+Pictures need the matching Mercedes me service and are only available in the Mercedes-Benz app. Mercedes-Benz allows one
+every five minutes and two per hour, for the interior and the exterior separately. An earlier request is refused with
+the next possible time. Pictures requested in the app are not known. The vehicle can refuse a picture, for example when
+it is not locked.
 
 ### Example: warm car on workdays
 
@@ -212,6 +220,9 @@ Two messages under **Settings > System > Repairs** wait for a decision:
 For a report, download the diagnostics from the page of the integration and attach them to an
 [issue](https://github.com/vistalba/mbapi2020/issues). They contain no credentials, VIN or position. Add what else uses
 the same account, such as the app or a second Home Assistant: the integration cannot see that.
+
+The diagnostics also list the Mercedes me services of a vehicle with their status. An inactive or expired one can be the
+reason why a value or a command is missing.
 
 ## Removal
 

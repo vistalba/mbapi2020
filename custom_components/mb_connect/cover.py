@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .account import MercedesConfigEntry
+from .api.attribute import Status
 from .api.commands import WINDOW_POSITIONS
 from .api.util import to_int
 from .coordinator import VehicleCoordinator
@@ -30,6 +31,11 @@ CLOSE = "WINDOWS_CLOSE"
 POSITIONS = {0: 50, 1: 100, 2: 0, 3: 10, 4: 50}
 # All windows: whether they are closed, or a number
 OVERALL_POSITIONS = {0: 50, 1: 0, 2: 100, 3: 10}
+
+
+def _attribute(window: str) -> str:
+    """Return the attribute with the status of a window."""
+    return f"windowstatus{window.replace('_', '')}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -57,7 +63,7 @@ COVERS = (
             key=f"window_{window}",
             translation_key=f"window_{window}",
             device_class=CoverDeviceClass.WINDOW,
-            attribute=f"windowstatus{window.replace('_', '')}",
+            attribute=_attribute(window),
             windows=(window,),
         )
         for window in WINDOW_POSITIONS
@@ -65,9 +71,26 @@ COVERS = (
 )
 
 
+def _has_window(coordinator: VehicleCoordinator, window: str) -> bool:
+    """Return False if the vehicle reports that it does not have the window, or that it cannot be moved.
+
+    An attribute without a time was only missing in a full message, which does not rule out the window.
+    """
+    status = coordinator.vehicle.get(_attribute(window))
+    return status is None or status.status is not Status.NOT_AVAILABLE or not status.timestamp
+
+
 def _is_supported(coordinator: VehicleCoordinator, description: MercedesCoverDescription) -> bool:
     """Return whether the vehicle can move the windows."""
-    return coordinator.supports(*description.features)
+    if not coordinator.supports(*description.features):
+        return False
+    if description.is_overall:
+        return True
+    # The feature belongs to the whole vehicle, a coupe has it for the front windows only. The first answer in
+    # pull mode can be empty, so this waits for the status or for a message with everything.
+    vehicle = coordinator.vehicle
+    is_known = vehicle.get(description.attribute) is not None or vehicle.full_updates > 0
+    return is_known and _has_window(coordinator, description.windows[0])
 
 
 async def async_setup_entry(
@@ -149,5 +172,6 @@ class MercedesCover(ControlEntity[int], CoverEntity):
         await self._async_move(kwargs[ATTR_POSITION])
 
     async def _async_move(self, position: int) -> None:
-        """Move the windows."""
-        await self._async_command("windows_move", position, dict.fromkeys(self.entity_description.windows, position))
+        """Move the windows the vehicle has."""
+        windows = [window for window in self.entity_description.windows if _has_window(self.coordinator, window)]
+        await self._async_command("windows_move", position, dict.fromkeys(windows, position))

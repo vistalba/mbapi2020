@@ -6,9 +6,9 @@ is a row in a table, the others have a function.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from typing import Any
 import uuid
 
@@ -28,6 +28,11 @@ ALWAYS_NOW_HEAD_UNITS = frozenset({"NTG7", "GEN20XI2", "GEN20XI3", "GEN20XMAXI2"
 DEPARTURE_LEAD = 15
 # Marks the entry of a weekly profile that was changed
 CHANGED_ENTRY = -1
+# Limits of the app for each kind of picture
+PICTURE_COMMANDS = frozenset({"exterior_monitoring_take_picture", "interior_monitoring_take_picture"})
+PICTURE_INTERVAL = timedelta(minutes=5)
+PICTURES_PER_PERIOD = 2
+PICTURE_PERIOD = timedelta(hours=1)
 CORNER_ZONES = ("FRONT_LEFT", "FRONT_RIGHT", "REAR_LEFT", "REAR_RIGHT")
 
 _SIGNAL = pb.SigPosStart
@@ -127,6 +132,16 @@ def build(
         getattr(request, spec.field).SetInParent()
     on_sent = spec.build(context) if spec.build is not None else None
     return Command(name, request, on_sent)
+
+
+def next_picture(earlier: Sequence[datetime]) -> datetime | None:
+    """Return when the app would request the next picture, from the times of the earlier ones in their order."""
+    if not earlier:
+        return None
+    moment = earlier[-1] + PICTURE_INTERVAL
+    if len(earlier) >= PICTURES_PER_PERIOD:
+        moment = max(moment, earlier[-PICTURES_PER_PERIOD] + PICTURE_PERIOD)
+    return moment
 
 
 # Windows, signal
@@ -545,9 +560,11 @@ COMMANDS: dict[str, Spec] = {
     "doors_unlock": Spec(("DOORS_UNLOCK",), "doors_unlock", pin=True),
     "engine_start": Spec(("ENGINE_START",), "engine_start", pin=True),
     "engine_stop": Spec(("ENGINE_STOP",), "engine_stop"),
+    "exterior_monitoring_take_picture": Spec(("EXTERIOR_MONITORING_TAKE_PICTURE",), "exterior_monitoring_take_picture"),
     "horn": Spec(("SIGPOS_START",), build=_horn),
     "hv_battery_start_conditioning": Spec(("HVBATTERY_START_CONDITIONING",), "hv_battery_start_conditioning"),
     "hv_battery_stop_conditioning": Spec(("HVBATTERY_STOP_CONDITIONING",), "hv_battery_stop_conditioning"),
+    "interior_monitoring_take_picture": Spec(("INTERIOR_MONITORING_TAKE_PICTURE",), "interior_monitoring_take_picture"),
     "preconditioning_configure": Spec(("ZEV_PRECONDITION_CONFIGURE",), build=_preconditioning),
     "preconditioning_configure_seats": Spec(("ZEV_PRECONDITION_CONFIGURE_SEATS",), build=_seats),
     "preheat_start": Spec(("ZEV_PRECONDITIONING_START",), build=_preheat_start),
@@ -559,6 +576,7 @@ COMMANDS: dict[str, Spec] = {
     "sunroof_open": Spec(("SUNROOF_OPEN",), "sunroof_open", pin=True),
     "sunroof_tilt": Spec(("SUNROOF_LIFT",), "sunroof_lift", pin=True),
     "temperature_configure": Spec(("TEMPERATURE_CONFIGURE",), build=_temperatures),
+    "theft_alarm_stop": Spec(("THEFTALARM_STOP",), "theftalarm_stop"),
     "week_profile_configure": Spec(("WEEK_PROFILE_CONFIGURE_V2",), build=_week_profile),
     "windows_close": Spec(("WINDOWS_CLOSE",), "windows_close"),
     "windows_move": Spec(("variableOpenableWindow",), "windows_move", pin=True, build=_windows_move),

@@ -26,7 +26,7 @@ from custom_components.mb_connect.api.errors import (
     TemporaryError,
 )
 from custom_components.mb_connect.api.messages import client, events, parse
-from custom_components.mb_connect.api.model import Vehicle
+from custom_components.mb_connect.api.model import Service, Vehicle
 from custom_components.mb_connect.api.normalize import normalize_status
 from custom_components.mb_connect.api.regions import REGIONS, Region
 from custom_components.mb_connect.api.rest import Rest
@@ -313,6 +313,13 @@ def test_messages() -> None:
     assert inbound.vehicles_changed
     inbound, _ = _message(command_capabilities_update={"sequence_number": 1, "fin_or_vin": VIN})
     assert inbound.changed_capabilities == VIN
+    services = {"vin": VIN, "sequence_number": 3, "updates": {882: 1, 883: 77}}
+    inbound, answer = _message(service_status_updates={"sequence_number": 8, "updates": {VIN: services}})
+    assert answer.acknowledge_service_status_updates_by_vin.sequence_number == 8
+    assert inbound.services == {VIN: {882: "ACTIVE", 883: "77"}}
+    inbound, answer = _message(service_status_update=services)
+    assert answer.acknowledge_service_status_update.sequence_number == 3
+    assert inbound.services == {VIN: {882: "ACTIVE", 883: "77"}}
     inbound, answer = _message(apptwin_pending_command_request={})
     assert answer.WhichOneof("msg") == "apptwin_pending_commands_response"
     inbound, answer = _message(debugMessage={"message": "x"})
@@ -510,9 +517,44 @@ def test_vehicle_state() -> None:
     assert vehicle.number("chargingactive") is None
     _apply_old(vehicle, vehicleDataConnectionState={"int_value": 0})
     assert not vehicle.is_driving
+    # A vehicle can become silent with the ignition on
+    assert Vehicle(VIN).has_sent_since(5)
+    vehicle.attributes["soc"] = Attribute(7, timestamp=2_000_000_000)
+    assert vehicle.has_sent_since(2_000_000_000)
+    assert not vehicle.has_sent_since(2_000_000_001)
     vehicle.attributes["x"] = Attribute("text")
     assert vehicle.number("x") is None
     assert vehicle.number("y") is None
+
+
+def test_services() -> None:
+    """The services come from a request, later messages change only their status."""
+    vehicle = Vehicle(VIN)
+    license_information = {"expiryDate": "2027-10-04", "expiresSoon": True}
+    known = {"id": "7", "name": "x", "activationStatus": "ACTIVE", "rights": ["READ"], "image": "y"}
+    vehicle.set_services(
+        {"groups": [{"group": "A", "services": [known | {"licenseInformation": license_information}, {"id": 8}, 5]}, 1]}
+    )
+    assert vehicle.services == {7: Service("x", "A", "ACTIVE", ("READ",), "2027-10-04", True), 8: Service(group="A")}
+    vehicle.update_services({7: "INACTIVE", 9: "ACTIVE"})
+    assert vehicle.services[7] == Service("x", "A", "INACTIVE", ("READ",), "2027-10-04", True)
+    assert vehicle.services[9] == Service(status="ACTIVE")
+    vehicle.set_services(None)
+    assert len(vehicle.services) == 3
+
+
+def test_preconditioning_request() -> None:
+    """The answer of the vehicle to the last request has a name, also a new one."""
+    vehicle = Vehicle(VIN)
+    for value, state in (
+        ({}, "ok"),
+        ({"status": "STATE_BATTERY_LEVEL_LOW"}, "battery_level_low"),
+        ({"status": 9}, "9"),
+    ):
+        _apply(vehicle, hv_battery_precond_request_state={"value": value})
+        assert vehicle.value("hvBatteryPrecondRequestState") == state
+    _apply(vehicle, hv_battery_precond_request_state={"metadata": {"status": "VALUE_NOT_AVAILABLE"}})
+    assert vehicle.attributes["hvBatteryPrecondRequestState"].status is Status.NOT_AVAILABLE
 
 
 def test_features() -> None:

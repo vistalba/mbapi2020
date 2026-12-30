@@ -73,6 +73,10 @@ class Rest:
         """Return the commands a vehicle accepts."""
         return await self._json("get", f"/v1/vehicle/{vin}/capabilities/commands")
 
+    async def async_get_services(self, vin: str) -> Any:
+        """Return the Mercedes me services of a vehicle with their status and license."""
+        return await self._json("get", f"/v1/vehicle/{vin}/services")
+
     async def async_get_geofencing(self, vin: str) -> Any:
         """Return the geofencing events of a vehicle."""
         return await self._json("get", f"/v1/geofencing/vehicles/{vin}/fences/violations")
@@ -214,6 +218,7 @@ def _service(url: str) -> str:
         ("vehicleattributes", "status"),
         ("/capabilities/commands", "commands"),
         ("/capabilities", "capabilities"),
+        ("/services", "services"),
         ("/geofencing/", "geofencing"),
         ("/transactions/charging", "charging_sessions"),
         ("/transactions", "transactions"),

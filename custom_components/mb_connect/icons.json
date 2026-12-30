@@ -89,6 +89,12 @@
       "distancezestart": {
         "default": "mdi:map-marker-distance"
       },
+      "driventimezereset": {
+        "default": "mdi:timer-outline"
+      },
+      "driventimezestart": {
+        "default": "mdi:timer-outline"
+      },
       "ecoscoreaccel": {
         "default": "mdi:leaf"
       },
@@ -110,6 +116,12 @@
       "electricconsumptionstart": {
         "default": "mdi:lightning-bolt"
       },
+      "exteriormonitoringlastevent": {
+        "default": "mdi:cctv"
+      },
+      "exteriormonitoringstatus": {
+        "default": "mdi:cctv"
+      },
       "gainedrange": {
         "default": "mdi:map-marker-plus"
       },
@@ -122,6 +134,12 @@
       "handshakes_today": {
         "default": "mdi:handshake"
       },
+      "hvbatteryprecondavailability": {
+        "default": "mdi:battery-heart-variant"
+      },
+      "hvbatteryprecondrequeststate": {
+        "default": "mdi:message-alert-outline"
+      },
       "hvbatteryprecondstate": {
         "default": "mdi:heat-wave"
       },
@@ -130,6 +148,12 @@
       },
       "ignitionstate": {
         "default": "mdi:key-variant"
+      },
+      "interiormonitoringlastevent": {
+        "default": "mdi:cctv"
+      },
+      "interiormonitoringstatus": {
+        "default": "mdi:cctv"
       },
       "interiorprotectionsensorstatus": {
         "default": "mdi:shield-car"
@@ -151,6 +175,12 @@
       },
       "last_sign_in": {
         "default": "mdi:account-key"
+      },
+      "lasttheftwarning": {
+        "default": "mdi:shield-alert"
+      },
+      "lasttheftwarningreason": {
+        "default": "mdi:shield-alert"
       },
       "liquidconsumptionreset": {
         "default": "mdi:fuel"
@@ -178,6 +208,9 @@
       },
       "rangeliquid": {
         "default": "mdi:gas-station"
+      },
+      "remotestarttemperature": {
+        "default": "mdi:thermometer"
       },
       "renewals_today": {
         "default": "mdi:account-sync"
@@ -214,6 +247,12 @@
       "sunroofstatus": {
         "default": "mdi:car-select"
       },
+      "sunroofstatusfrontblind": {
+        "default": "mdi:roller-shade"
+      },
+      "sunroofstatusrearblind": {
+        "default": "mdi:roller-shade"
+      },
       "tankleveladblue": {
         "default": "mdi:gas-station"
       },
@@ -226,8 +265,14 @@
       "tirewarningsrdk": {
         "default": "mdi:car-tire-alert"
       },
+      "towprotectionsensorstatus": {
+        "default": "mdi:tow-truck"
+      },
       "used_hours": {
         "default": "mdi:clock-check-outline"
+      },
+      "vehicletheftalarminactivereason": {
+        "default": "mdi:shield-off"
       },
       "windowstatusfrontleft": {
         "default": "mdi:car-door"
@@ -235,25 +280,64 @@
       "windowstatusfrontright": {
         "default": "mdi:car-door"
       },
+      "windowstatusrearblind": {
+        "default": "mdi:roller-shade"
+      },
       "windowstatusrearleft": {
         "default": "mdi:car-door"
       },
+      "windowstatusrearleftblind": {
+        "default": "mdi:roller-shade"
+      },
       "windowstatusrearright": {
         "default": "mdi:car-door"
+      },
+      "windowstatusrearrightblind": {
+        "default": "mdi:roller-shade"
       },
       "wiperhealthpercent": {
         "default": "mdi:wiper"
       }
     },
     "binary_sensor": {
+      "chargeflapacstatus": {
+        "default": "mdi:ev-plug-type2"
+      },
+      "decklidstatus": {
+        "default": "mdi:car-back"
+      },
+      "enginestate": {
+        "default": "mdi:engine"
+      },
+      "hvbatterythermalwarning": {
+        "default": "mdi:battery-alert"
+      },
       "liquidrangecritical": {
         "default": "mdi:gas-station-off"
+      },
+      "parkbrakestatus": {
+        "default": "mdi:car-brake-parking"
+      },
+      "preclimatestatus": {
+        "default": "mdi:hvac"
+      },
+      "remotestartactive": {
+        "default": "mdi:engine-outline"
+      },
+      "theftalarmactive": {
+        "default": "mdi:alarm-bell"
+      },
+      "theftsystemarmed": {
+        "default": "mdi:shield-car"
+      },
+      "tirewarninglamp": {
+        "default": "mdi:car-tire-alert"
       },
       "warningbrakefluid": {
         "default": "mdi:car-brake-alert"
       },
-      "warningwashwater": {
-        "default": "mdi:wiper-wash"
+      "warningbrakeliningwear": {
+        "default": "mdi:car-brake-worn-linings"
       },
       "warningcoolantlevellow": {
         "default": "mdi:car-coolant-level"
@@ -261,38 +345,17 @@
       "warningenginelight": {
         "default": "mdi:engine-outline"
       },
-      "warningbrakeliningwear": {
-        "default": "mdi:car-brake-worn-linings"
-      },
-      "parkbrakestatus": {
-        "default": "mdi:car-brake-parking"
-      },
-      "tirewarninglamp": {
-        "default": "mdi:car-tire-alert"
-      },
-      "remotestartactive": {
-        "default": "mdi:engine-outline"
-      },
-      "enginestate": {
-        "default": "mdi:engine"
-      },
-      "chargeflapacstatus": {
-        "default": "mdi:ev-plug-type2"
-      },
-      "preclimatestatus": {
-        "default": "mdi:hvac"
-      },
-      "theftsystemarmed": {
-        "default": "mdi:shield-car"
-      },
-      "hvbatterythermalwarning": {
-        "default": "mdi:battery-alert"
-      },
-      "decklidstatus": {
-        "default": "mdi:car-back"
+      "warningwashwater": {
+        "default": "mdi:wiper-wash"
       }
     },
     "button": {
+      "btn_exterior_monitoring_take_picture": {
+        "default": "mdi:camera"
+      },
+      "btn_interior_monitoring_take_picture": {
+        "default": "mdi:camera"
+      },
       "btn_preheat_start_now": {
         "default": "mdi:hvac"
       },
@@ -304,6 +367,9 @@
       },
       "btn_sigpos_start_now": {
         "default": "mdi:car-light-high"
+      },
+      "btn_theft_alarm_stop": {
+        "default": "mdi:alarm-light-off"
       },
       "btn_windows_ventilate": {
         "default": "mdi:window-open"
@@ -365,11 +431,17 @@
     "engine_stop": {
       "service": "mdi:engine-off"
     },
+    "exterior_monitoring_take_picture": {
+      "service": "mdi:camera"
+    },
     "hv_battery_start_conditioning": {
       "service": "mdi:car-battery"
     },
     "hv_battery_stop_conditioning": {
       "service": "mdi:car-battery"
+    },
+    "interior_monitoring_take_picture": {
+      "service": "mdi:camera"
     },
     "preconditioning_configure": {
       "service": "mdi:car-seat-heater"
@@ -406,6 +478,9 @@
     },
     "temperature_configure": {
       "service": "mdi:temperature-check"
+    },
+    "theft_alarm_stop": {
+      "service": "mdi:alarm-light-off"
     },
     "week_profile_configure": {
       "service": "mdi:calendar-week"
