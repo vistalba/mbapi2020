@@ -68,6 +68,8 @@ class Service:
     limit: int = 18
     # session: hours of a session, device: hours of all sessions, day: hours in the last 24 hours
     rule: str = "session"
+    # Different hours of a day (UTC) for all sessions
+    day_limit: int = 20
     pause_resets: bool = True
     login_resets: bool = True
     # Seconds until the service closes a connection
@@ -85,6 +87,7 @@ class Service:
     logins: list[float] = field(default_factory=list)
     login_faults: list[ApiError] = field(default_factory=list)
     used: dict[str, set[int]] = field(default_factory=dict)
+    days: dict[int, set[int]] = field(default_factory=dict)
     contact: dict[str, float] = field(default_factory=dict)
     open: list[SimulatedConnection] = field(default_factory=list)
     most_open: int = 0
@@ -116,10 +119,12 @@ class Service:
         elif self.pause_resets and last and now - last >= 6 * HOUR:
             hours.clear()
         hour = int(now // HOUR)
-        if len(hours | {hour}) > self.limit - 1:
+        today = self.days.setdefault(hour // 24, set())
+        if len(hours | {hour}) > self.limit - 1 or len(today | {hour}) > self.day_limit:
             self.refused.append(now)
             raise RateLimitedError("429", step="handshake", status=429)
         hours.add(hour)
+        today.add(hour)
         self.contact[key] = now
         connection = SimulatedConnection(self, key, steady() + self.close_after)
         self.open.append(connection)
@@ -230,6 +235,8 @@ class Account:
         state: BudgetState | None = None,
         records: Records | None = None,
         pause_hour: int = 0,
+        zone: str = "Europe/Zurich",
+        quiet_hours: int = 6,
     ) -> None:
         """Initialize."""
         self.service = service
@@ -268,8 +275,9 @@ class Account:
             refresh_app_version=AsyncMock(),
             store=self._store,
             credentials=Credentials("user", "secret") if password else None,
-            zone=ZoneInfo("Europe/Zurich"),
+            zone=ZoneInfo(zone),
             pause_hour=pause_hour,
+            quiet_hours=quiet_hours,
             wall=service.wall,
             steady=steady,
         )

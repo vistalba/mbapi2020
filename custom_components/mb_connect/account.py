@@ -46,10 +46,12 @@ from .const import (
     CONF_CONVERT_POSITION,
     CONF_EXCLUDED_VEHICLES,
     CONF_PAUSE_HOUR,
+    CONF_PAUSE_LENGTH,
     CONF_RECORDING,
     CONF_REPORT_UNKNOWN_DATA,
     CONF_SKIP_CAPABILITY_CHECK,
     DEFAULT_PAUSE_HOUR,
+    DEFAULT_PAUSE_LENGTH,
     DOMAIN,
     NAME,
     REFERENCE_DOMAIN,
@@ -156,7 +158,10 @@ class Account:
 
     async def async_options_changed(self) -> None:
         """Take over changed options. None of them needs a new connection."""
-        self.supervisor.set_pause_hour(int(self.entry.options.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR)))
+        self.supervisor.set_pause(
+            int(self.entry.options.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR)),
+            int(self.entry.options.get(CONF_PAUSE_LENGTH, DEFAULT_PAUSE_LENGTH)),
+        )
         self.recorder.set_enabled(bool(self.entry.options.get(CONF_RECORDING, False)))
         for vin in [vin for vin in (*self.vehicles, *self.unassigned) if vin.upper() in self.excluded]:
             self._remove_vehicle(vin)
@@ -273,6 +278,7 @@ class Account:
             credentials=Credentials(entry.data[CONF_USERNAME], password) if password else None,
             zone=dt_util.get_default_time_zone(),
             pause_hour=int(entry.options.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR)),
+            quiet_hours=int(entry.options.get(CONF_PAUSE_LENGTH, DEFAULT_PAUSE_LENGTH)),
         )
         storage.async_start(self._state, self.records)
         self.records.note_start()
@@ -743,6 +749,7 @@ async def async_environment(hass: HomeAssistant, entry: MercedesConfigEntry, acc
         "clock_offset": account.app_version.clock_offset if account is not None else None,
         "password_stored": CONF_PASSWORD in entry.data,
         "pause_hour": entry.options.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR),
+        "pause_length": entry.options.get(CONF_PAUSE_LENGTH, DEFAULT_PAUSE_LENGTH),
         "vehicles": len(account.vehicles) if account is not None else None,
         "reference_active": any(
             other.state is ConfigEntryState.LOADED for other in hass.config_entries.async_entries(REFERENCE_DOMAIN)

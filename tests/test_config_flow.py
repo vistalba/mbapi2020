@@ -339,6 +339,7 @@ async def test_options(hass: HomeAssistant, server: MercedesServer, add_entry: A
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_PIN] == "4321"
     assert entry.options["pause_hour"] == 2
+    assert entry.options["pause_length"] == 6
 
     form = await hass.config_entries.options.async_init(entry.entry_id)
     assert "4321" not in str([(key, key.description) for key in form["data_schema"].schema])

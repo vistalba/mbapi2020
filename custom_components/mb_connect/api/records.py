@@ -19,7 +19,7 @@ import time
 from typing import Any
 
 from .auth import AuthRecord
-from .budget import ASSUMED_LIMIT, DAY, HOUR, HOURS_LIMIT, RESET_HOURS, Budget, Session
+from .budget import ASSUMED_LIMIT, DAY, DAY_HOURS, DAY_LIMIT, HOUR, HOURS_LIMIT, RESET_HOURS, Budget, Session
 
 # Version of the format in the diagnostics
 FORMAT_VERSION = 1
@@ -388,6 +388,9 @@ class Records:
             "remaining_hours": max(0, HOURS_LIMIT - budget.used),
             "budget": HOURS_LIMIT,
             "assumed_limit": ASSUMED_LIMIT,
+            "used_hours_today": budget.used_today,
+            "budget_per_day": DAY_HOURS,
+            "assumed_limit_per_day": DAY_LIMIT,
             "next_action": next_action,
             "logins": _rate(logins),
             "refreshes": _rate(refreshes),
@@ -396,7 +399,7 @@ class Records:
             "last_block": iso(self.blocks[-1]["time"]) if self.blocks else None,
             "highest_used_hours_without_429": max(without, default=0),
             "lowest_used_hours_with_429": min(
-                (block["counts"]["used_since_pause"] for block in self.blocks), default=None
+                (block["counts"]["used_since_pause"] for block in self._session_blocks()), default=None
             ),
             "assumptions": self.assumptions(),
             "refusals_of_other_services": dict(Counter(entry["service"] for entry in self.refusals)),
@@ -406,11 +409,14 @@ class Records:
 
     def assumptions(self) -> dict[str, str]:
         """Return for each assumption about the limit whether the records support it."""
-        ended = [block for block in self.blocks if "end" in block]
-        with_login = [
-            block for block in self.blocks if any(login["result"] == "ok" for login in block.get("logins", []))
-        ]
-        used = [block["counts"]["used_since_pause"] for block in self.blocks]
+        blocks = self._session_blocks()
+        ended = [block for block in blocks if "end" in block]
+        with_login = [block for block in blocks if any(login["result"] == "ok" for login in block.get("logins", []))]
+        used = [block["counts"]["used_since_pause"] for block in blocks]
+        days: dict[int, set[int]] = {}
+        for record in self.connections:
+            if record.get("result") == "connected":
+                days.setdefault(int(record["time"] // DAY), set()).add(int(record["time"] // HOUR))
         highest = max((record["used"] for record in self.connections if record.get("result") == "connected"), default=0)
         paused = [record for record in self.decisions if record["decision"] == "reset" and record["rule"] == "gap"]
         refused_logins = [entry for entry in self.refusals if entry["service"] == "login"]
@@ -429,12 +435,20 @@ class Records:
                 refuted=any(
                     block["counts"]["used_since_pause"] < ASSUMED_LIMIT
                     and block["counts"]["used_since_login"] >= ASSUMED_LIMIT
-                    for block in self.blocks
+                    for block in blocks
                 )
                 and bool(paused),
             ),
+            "limit_of_20_hours_per_day": _verdict(
+                supported=any(block.get("ended_by") == "midnight" for block in self.blocks if _is_day_limit(block)),
+                refuted=any(len(hours) > DAY_LIMIT for hours in days.values()),
+            ),
             "logins_are_tolerated": _verdict(supported=len(logins) > 3, refuted=bool(refused_logins)),
         }
+
+    def _session_blocks(self) -> list[Record]:
+        """Return the blocks that the limit of a day does not explain."""
+        return [block for block in self.blocks if not _is_day_limit(block)]
 
     def connection_statistics(self) -> Record:
         """Return how long connections last, for each state of the vehicles, and how they end."""
@@ -547,6 +561,11 @@ def _rate(entries: list[Record]) -> Record:
         "success_rate": round(100 * good / len(entries)) if entries else None,
         "last": iso(entries[-1]["time"]) if entries else None,
     }
+
+
+def _is_day_limit(block: Record) -> bool:
+    """Return whether a block started after all possible hours of a day (UTC)."""
+    return bool(block["counts"]["used_since_midnight"] > DAY_LIMIT)
 
 
 def _verdict(*, supported: bool, refuted: bool) -> str:

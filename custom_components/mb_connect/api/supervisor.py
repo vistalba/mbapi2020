@@ -19,7 +19,7 @@ from typing import Any, NoReturn, Protocol
 
 from .app_version import AppVersion
 from .auth import Auth
-from .budget import Action, Budget, Decision, next_pause_start
+from .budget import QUIET_HOURS, Action, Budget, Decision, next_pause_start, quiet_end
 from .errors import ApiError, AuthError, CommandError, NotConnectedError, RateLimitedError, RequestError, TemporaryError
 from .messages import Inbound
 from .records import Record, Records
@@ -107,6 +107,7 @@ class Supervisor:
         credentials: Credentials | None = None,
         zone: tzinfo = UTC,
         pause_hour: int = 0,
+        quiet_hours: int = QUIET_HOURS,
         wall: Callable[[], float] = time.time,
         steady: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -116,6 +117,7 @@ class Supervisor:
         self.records = records
         self.zone = zone
         self.pause_hour = pause_hour
+        self.quiet_hours = quiet_hours
         self._opener = opener
         self._app_version = app_version
         self._callbacks = callbacks
@@ -168,7 +170,7 @@ class Supervisor:
         if self.state is State.CONNECTED:
             if not self.has_password:
                 return "planned pause at the chosen hour or at the limit"
-            return "renewal at the limit" if self.budget.used else "none"
+            return "renewal at the limit or quiet time at the chosen hour"
         return {
             State.PAUSED: "end of the pause",
             State.BLOCKED: "next attempt",
@@ -186,11 +188,13 @@ class Supervisor:
             asyncio.create_task(self._pull_loop(), name="mb_connect pull"),
         ]
 
-    def set_pause_hour(self, hour: int) -> None:
-        """Change the start of the planned pause. A running one stays as it is."""
-        if hour == self.pause_hour:
+    def set_pause(self, hour: int, quiet_hours: int) -> None:
+        """Change the start of the planned pause and of the quiet time. A running pause stays as it is."""
+        if (hour, quiet_hours) == (self.pause_hour, self.quiet_hours):
             return
         self.pause_hour = hour
+        self.quiet_hours = quiet_hours
+        self._wake.set()
         self._pause_at = next_pause_start(self._wall(), hour, self.zone)
 
     async def async_stop(self) -> None:
@@ -229,12 +233,21 @@ class Supervisor:
         """Refuse a command while no connection may be opened."""
         if self.state not in (State.BLOCKED, State.PAUSED, State.SIGN_IN_REQUIRED):
             return
+        if self.state is State.PAUSED and self._may_interrupt(command=True):
+            return
         self.records.note_decision("command", "refuse", str(self.state), self.budget.used, self.next_step)
         raise CommandError(
             f"No commands are possible: {self.state}",
             f"connection_{self.state}",
             **({} if self.state is State.SIGN_IN_REQUIRED else {"until": self._until_text()}),
         )
+
+    def _may_interrupt(self, *, command: bool) -> bool:
+        """Return whether a command or a drive may open a connection in the quiet time."""
+        if self.budget.state.pause_until is not None:
+            return False
+        decision = self.budget.decide(has_password=self.has_password, busy=True, command=command)
+        return decision.action in (Action.CONNECT, Action.RENEW)
 
     def _until_text(self) -> str:
         """Return the end of a pause as a clock time."""
@@ -296,14 +309,25 @@ class Supervisor:
             self.start_pause("limit")
         else:
             until = decision.until or self._wall() + MAX_DELAY
-            self._set_state({"pause": State.PAUSED, "block": State.BLOCKED}.get(decision.rule, State.WAITING), until)
+            states = {"pause": State.PAUSED, "quiet": State.PAUSED, "day": State.PAUSED, "block": State.BLOCKED}
+            self._set_state(states.get(decision.rule, State.WAITING), until)
             await self._pause(self._time_until(decision, until))
 
     def _decide(self) -> Decision:
         """Ask the budget."""
         return self.budget.decide(
-            has_password=self.has_password, busy=self._callbacks.busy() or self._callbacks.vehicles() == "driving"
+            has_password=self.has_password,
+            busy=self._callbacks.busy() or self._callbacks.vehicles() == "driving",
+            command=self._wanted,
+            quiet_until=self._quiet_until(),
         )
+
+    def _quiet_until(self) -> float | None:
+        """Return the end of the quiet time. Without a password the longer planned pause takes its place."""
+        if not self.has_password or self.budget.state.last_handshake is None:
+            # The first connection after the setup is always made
+            return None
+        return quiet_end(self._wall(), self.pause_hour, self.quiet_hours, self.zone)
 
     def _time_until(self, decision: Decision, until: float) -> float:
         """Return how long to wait. In a pause for a failed login the next one is tried earlier."""
@@ -610,6 +634,13 @@ class Supervisor:
             LOGGER.exception("Unexpected error in pull mode")
         else:
             self._pull_interval = PULL_INTERVAL
+            if (
+                self.state is State.PAUSED
+                and self._callbacks.vehicles() == "driving"
+                and self._may_interrupt(command=False)
+            ):
+                # A drive has started in the quiet time
+                self._wake.set()
 
     # State
 

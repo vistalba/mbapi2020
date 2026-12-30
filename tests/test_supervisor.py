@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.mb_connect.api.budget import BudgetState
+from custom_components.mb_connect.api.budget import Action, Budget, BudgetState, quiet_end
 from custom_components.mb_connect.api.errors import (
     AuthError,
     CommandError,
@@ -40,8 +41,12 @@ async def test_14_days_with_password() -> None:
     assert service.refused == []
     assert service.most_open == 1
     assert len(service.handshakes) <= 14 * 120
-    assert longest_gap(account) < 60
-    assert account.pulls == []
+    # Only the quiet time interrupts the live data
+    assert 5.5 * HOUR < longest_gap(account) < 6.1 * HOUR
+    assert all(len(hours) <= 18 for hours in service.days.values())
+    # Midnight in Zurich is 22:00 UTC in October
+    assert all(pull % DAY >= 22 * HOUR or pull % DAY <= 4.1 * HOUR for pull in account.pulls)
+    assert len(account.pulls) > 14 * 5 * 12
     for start in range(0, 13 * DAY, HOUR):
         assert sum(1 for login in service.logins if START + start <= login < START + start + DAY) <= 4
     assert 14 <= len(service.logins) <= 28
@@ -118,7 +123,8 @@ async def test_quick_reconnect() -> None:
     delays = [
         after["time"] - before["end"]
         for before, after in zip(records, records[1:], strict=False)
-        if after["trigger"] == "closed"
+        # Without the quiet time from 22:00 to 04:00 UTC
+        if after["trigger"] == "closed" and 4.1 * HOUR < after["time"] % DAY < 22 * HOUR
     ]
     assert delays
     assert max(delays) <= 10
@@ -216,7 +222,7 @@ async def test_block_that_a_login_does_not_end() -> None:
 async def test_block_at_midnight() -> None:
     """An attempt follows shortly after 00:00 UTC."""
     service = Service(faults=[RateLimitedError("429", step="handshake", status=429) for _ in range(99)])
-    account = Account(service)
+    account = Account(service, pause_hour=12)
     account.supervisor.start()
     await asyncio.sleep(16 * HOUR)
     assert any(60 <= attempt % DAY <= 300 for attempt in service.handshakes)
@@ -621,3 +627,160 @@ def test_other_rules_are_visible() -> None:
     records = _block(Service(limit=12), 1)
     assert records.blocks[0]["counts"]["used_since_login"] == 12
     assert records.assumptions()["limit_is_18_hours"] == "refuted"
+
+
+@pytest.mark.parametrize("zone", ["Europe/Zurich", "Asia/Kolkata", "America/Los_Angeles", "Pacific/Auckland"])
+@pytest.mark.parametrize("hour", [0, 5, 12, 23])
+def test_day_limit_in_all_time_zones(zone: str, hour: int) -> None:
+    """The quiet time avoids the limit of a day, wherever it is and also when the clocks change."""
+
+    @simulate
+    async def _test() -> None:
+        service = Service()
+        account = Account(service, pause_hour=hour, zone=zone)
+        account.supervisor.start()
+        await asyncio.sleep(35 * DAY)
+        assert service.refused == []
+        assert max(len(hours) for hours in service.days.values()) <= 19
+        await account.supervisor.async_stop()
+
+    _test()
+
+
+@simulate
+async def test_command_in_the_quiet_time() -> None:
+    """A command opens the connection, afterwards it rests again."""
+    service = Service()
+    account = Account(service)
+    account.supervisor.start()
+    # 01:20 in Zurich
+    await asyncio.sleep(15 * HOUR)
+    assert account.supervisor.state is State.PAUSED
+    number = len(service.handshakes)
+    await account.supervisor.async_send(b"command")
+    assert service.open[0].sent[-1] == b"command"
+    await asyncio.sleep(HOUR)
+    assert account.supervisor.state is State.PAUSED
+    assert len(service.handshakes) == number + 1
+    # 06:20 in Zurich
+    await asyncio.sleep(4 * HOUR)
+    assert account.supervisor.is_connected
+    await account.supervisor.async_stop()
+
+
+@simulate
+async def test_drive_in_the_quiet_time() -> None:
+    """Live data comes back during a drive."""
+    service = Service()
+    account = Account(service)
+    account.supervisor.start()
+    await asyncio.sleep(15 * HOUR)
+    assert not account.supervisor.is_connected
+    account.vehicles = "driving"
+    await asyncio.sleep(0.5 * HOUR)
+    assert account.supervisor.is_connected
+    account.vehicles = "parked"
+    await asyncio.sleep(0.5 * HOUR)
+    assert account.supervisor.state is State.PAUSED
+    await account.supervisor.async_stop()
+
+
+@simulate
+async def test_last_hour_is_for_commands() -> None:
+    """After 19 hours only a command opens the connection, after 20 nothing does until the next day."""
+    service = Service()
+    # The quiet time starts at 16:00 UTC
+    account = Account(service, pause_hour=18)
+    account.supervisor.start()
+    await asyncio.sleep(60)
+    # 19 other hours of the same day
+    first = int(START // DAY) * 24
+    account.budget.state.day_hours = [*range(first, first + 8), *range(first + 13, first + 24)]
+    await asyncio.sleep(HOUR)
+    assert account.supervisor.state is State.PAUSED
+    account.vehicles = "driving"
+    await asyncio.sleep(0.5 * HOUR)
+    assert not account.supervisor.is_connected
+    account.vehicles = "parked"
+
+    await account.supervisor.async_send(b"command")
+    assert account.budget.used_today == 20
+    await asyncio.sleep(HOUR)
+    with pytest.raises(CommandError) as info:
+        await account.supervisor.async_send(b"command")
+    assert info.value.key == "connection_paused"
+    await account.supervisor.async_stop()
+
+
+def test_block_by_the_limit_of_a_day() -> None:
+    """A login does not help, so the next attempt follows on the next day."""
+    now = [START - START % DAY + 20.2 * HOUR]
+    budget = Budget(wall=lambda: now[0], steady=lambda: now[0])
+    first = int(now[0] // DAY) * 24
+    budget.state.day_hours = list(range(first, first + 20))
+    budget.handshake()
+    block = budget.refused(None)
+    assert DAY + 60 <= block.next_attempt - first * HOUR <= DAY + 240
+    decision = budget.decide(has_password=True, busy=False)
+    assert (decision.action, decision.rule) == (Action.WAIT, "block")
+    # Still refused on the next day: then the session may be the reason
+    now[0] = block.next_attempt
+    assert budget.decide(has_password=True, busy=False).action is Action.CONNECT
+    budget.handshake()
+    budget.refused(None)
+    assert budget.decide(has_password=True, busy=False).action is Action.RENEW
+
+
+def test_state_of_an_older_version() -> None:
+    """The hours of the day are taken from the session."""
+    budget = Budget(wall=lambda: START)
+    budget.handshake()
+    stored = budget.state.as_dict()
+    del stored["day_hours"]
+    assert Budget(BudgetState.from_dict(stored), wall=lambda: START).used_today == 1
+
+
+def test_quiet_end() -> None:
+    """The quiet time is 6 hours, also when the clocks change."""
+    zone = ZoneInfo("Europe/Zurich")
+    # 2026-10-25 00:00 in Zurich, the night with 25 hours
+    midnight = 1792879200.0
+    assert quiet_end(midnight - 1, 0, 6, zone) is None
+    assert quiet_end(midnight, 0, 6, zone) == midnight + 6 * HOUR
+    assert quiet_end(midnight + 6 * HOUR - 1, 0, 6, zone) == midnight + 6 * HOUR
+    assert quiet_end(midnight + 6 * HOUR, 0, 6, zone) is None
+    assert quiet_end(midnight + 5 * HOUR, 0, 5, zone) is None
+
+
+def test_records_show_the_limit_of_a_day() -> None:
+    """A block of the day says nothing about the session."""
+    account = Records(wall=lambda: START)
+    assert account.assumptions()["limit_of_20_hours_per_day"] == "open"
+    counts = {"used_since_midnight": 21, "used_since_pause": 14, "used_since_login": 14}
+    login = {"time": START, "result": "ok"}
+    account.blocks.append({"time": START, "counts": counts, "logins": [login], "end": START, "ended_by": "midnight"})
+    assert account.assumptions() == {
+        "login_starts_new_count": "open",
+        "limit_is_18_hours": "open",
+        "pause_of_6_hours_resets": "open",
+        "limit_of_20_hours_per_day": "supported",
+        "logins_are_tolerated": "open",
+    }
+
+
+@simulate
+async def test_length_of_the_quiet_time() -> None:
+    """The shortest length avoids the limit too, and a change is active at once."""
+    service = Service()
+    account = Account(service, quiet_hours=5)
+    account.supervisor.start()
+    await asyncio.sleep(10 * DAY)
+    assert service.refused == []
+    assert max(len(hours) for hours in service.days.values()) == 19
+    # 02:20 in Zurich, a new day has begun in UTC
+    await asyncio.sleep(16 * HOUR)
+    assert account.supervisor.state is State.PAUSED
+    account.supervisor.set_pause(6, 6)
+    await asyncio.sleep(60)
+    assert account.supervisor.is_connected
+    await account.supervisor.async_stop()

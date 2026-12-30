@@ -16,6 +16,8 @@ and can run next to it.
 - One connection that stays open. It is not closed because a parked vehicle is silent.
 - Mercedes-Benz blocks a session with HTTP 429 after connections in about 18 different hours. The integration counts
   these hours, also across restarts, and starts a new session before the limit.
+- It also blocks an account in the 21st hour with connections of a day (UTC). So the connection rests for 6 hours each
+  night. Start and length can be changed. Commands and drives still open it.
 - During a pause or a block the values are requested every few minutes instead.
 - Commands report whether the vehicle has carried them out.
 - The diagnostics contain everything needed to analyze sign-in and connection problems.
@@ -65,7 +67,8 @@ Use a second account for the integration if you can: invite it as a user of the 
 |---|---|
 | Security PIN, Delete the stored PIN | Changes or removes the PIN |
 | Excluded vehicles | These vehicles get no device and no entities |
-| Start of the planned pause | Hour at which a pause starts, if no new session is possible |
+| Start of the daily pause | Hour (local time) from which the connection rests. Default: midnight |
+| Length of the daily pause | 5 to 12 hours, 6 are recommended. Without a stored password the pause always takes 7 to 9 hours |
 | Skip the capability check | Creates all controls and sends every command, even if Mercedes-Benz does not list it for the vehicle. This can help in North America |
 | Convert the position | For China, converts the position from GCJ-02 |
 | Report new data of the vehicle | Shows a repair issue if the vehicle sends data the integration does not know. On by default, nothing is sent automatically |
@@ -189,8 +192,10 @@ Two messages under **Settings > System > Repairs** wait for a decision:
 ## Known limits
 
 - No accounts with two-factor authentication
-- No commands during a pause or a block, because they need the connection
-- The limit of about 18 hours is an observation, not a documented rule. The records of the integration will show it
+- No commands during a block, because they need the connection. In the daily pause a command opens the connection while
+  hours of the day are left. Without a stored password it does not
+- The limits of about 18 hours per session and 20 hours per day are observations, not documented rules. The records of
+  the integration will show them
 - For the captcha of the sign-in in China, the page in `docs/captcha` has to be published with GitHub Pages
 - Not included: climate entity, cover for the sunroof, stopping a charge, vehicle keys, installing updates
 

@@ -40,12 +40,15 @@ from .const import (
     CONF_CONVERT_POSITION,
     CONF_EXCLUDED_VEHICLES,
     CONF_PAUSE_HOUR,
+    CONF_PAUSE_LENGTH,
     CONF_RECORDING,
     CONF_REPORT_UNKNOWN_DATA,
     CONF_SKIP_CAPABILITY_CHECK,
     CONF_STORE_PASSWORD,
     DEFAULT_PAUSE_HOUR,
+    DEFAULT_PAUSE_LENGTH,
     DOMAIN,
+    PAUSE_LENGTHS,
 )
 from .sign_in import SignIn, account_id
 
@@ -289,6 +292,7 @@ class MercedesOptionsFlow(OptionsFlow):
             else:
                 pin = pin or ("" if remove else options.get(CONF_PIN, ""))
                 user_input[CONF_PAUSE_HOUR] = int(user_input[CONF_PAUSE_HOUR])
+                user_input[CONF_PAUSE_LENGTH] = int(user_input[CONF_PAUSE_LENGTH])
                 return self.async_create_entry(data=user_input | ({CONF_PIN: pin} if pin else {}))
 
         fields: dict[probatio.Marker, Any] = {probatio.Optional(CONF_PIN): SECRET}
@@ -304,6 +308,12 @@ class MercedesOptionsFlow(OptionsFlow):
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
+            probatio.Required(CONF_PAUSE_LENGTH, default=str(DEFAULT_PAUSE_LENGTH)): SelectSelector(
+                SelectSelectorConfig(
+                    options=[SelectOptionDict(value=str(hours), label=f"{hours} h") for hours in PAUSE_LENGTHS],
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
             probatio.Required(CONF_SKIP_CAPABILITY_CHECK, default=False): BooleanSelector(),
             probatio.Required(CONF_CONVERT_POSITION, default=False): BooleanSelector(),
             probatio.Required(CONF_REPORT_UNKNOWN_DATA, default=True): BooleanSelector(),
@@ -311,6 +321,7 @@ class MercedesOptionsFlow(OptionsFlow):
         }
         values = {key: value for key, value in {**options, **(user_input or {})}.items() if key != CONF_PIN}
         values[CONF_PAUSE_HOUR] = str(values.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR))
+        values[CONF_PAUSE_LENGTH] = str(values.get(CONF_PAUSE_LENGTH, DEFAULT_PAUSE_LENGTH))
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(probatio.Schema(fields), values),

@@ -1,8 +1,10 @@
 """Budget of a session.
 
 Mercedes-Benz refuses further connections of a session (HTTP 429) after it has opened connections in 18
-different hours (UTC). A new login or 6 hours without a connection set the count back. This is known from
-observation only, so all numbers are constants here and all events are recorded.
+different hours (UTC). A new login or 6 hours without a connection set the count back. It also refuses the
+connections of an account in the 21st different hour of a day (UTC), whatever the session is. Then a login
+does not help, only the next day does. This is known from observation only, so all numbers are constants here
+and all events are recorded.
 """
 
 from __future__ import annotations
@@ -26,6 +28,12 @@ HOURS_LIMIT = 16
 HOURS_RENEW = 14
 # Full hours without a connection that set the count back
 RESET_HOURS = 6
+# Hours of a day (UTC) with handshakes. Seen: 20 are possible, the 21st is refused
+DAY_LIMIT = 20
+# The last hour is kept for commands
+DAY_HOURS = DAY_LIMIT - 1
+# Hours of the daily time without a connection. 6 leave 18 hours, in time zones without full hours 19
+QUIET_HOURS = 6
 PAUSE_DURATION = 7 * HOUR + 5 * 60
 PAUSE_PLAN_WINDOW = 2 * HOUR
 HANDSHAKES_PER_HOUR = 20
@@ -102,6 +110,8 @@ class BudgetState:
     failed_renewals: int = 0
     # Whether a connection was open when the state was stored
     is_open: bool = False
+    # Used hours of all sessions in the current day, as hours since 1970
+    day_hours: list[int] = field(default_factory=list)
     pause_until: float | None = None
     pause_reason: str | None = None
     block: Block | None = None
@@ -115,6 +125,8 @@ class BudgetState:
         """Return the state from the storage."""
         values = dict(data)
         values["session"] = Session(**values["session"])
+        # Up to version 0.2.1 only the hours of the session were stored
+        values.setdefault("day_hours", list(values["session"].all_hours))
         values["block"] = Block(**values["block"]) if values.get("block") else None
         values["per_hour"] = {int(hour): count for hour, count in values.get("per_hour", {}).items()}
         return cls(**values)
@@ -162,6 +174,16 @@ class Budget:
         return len(self.state.session.hours)
 
     @property
+    def used_today(self) -> int:
+        """Return the number of used hours of all sessions in the current day (UTC)."""
+        return len(self._hours_of_today())
+
+    def _hours_of_today(self) -> list[int]:
+        """Return the used hours of the current day (UTC)."""
+        first = int(self._wall() // DAY) * 24
+        return [hour for hour in self.state.day_hours if hour >= first]
+
+    @property
     def gap(self) -> float:
         """Return the seconds without a connection. A jump of the system clock does not make it longer."""
         if self.state.last_contact is None:
@@ -180,8 +202,14 @@ class Budget:
 
     # Decisions
 
-    def decide(self, *, has_password: bool, busy: bool) -> Decision:
-        """Decide about a handshake. busy means that a vehicle is driving or a command is waiting."""
+    def decide(
+        self, *, has_password: bool, busy: bool, command: bool = False, quiet_until: float | None = None
+    ) -> Decision:
+        """Decide about a handshake.
+
+        busy means that a vehicle is driving or a command is waiting for its result, command that one is
+        waiting for the connection. quiet_until is the end of the daily quiet time, if it is running.
+        """
         now = self._wall()
         state = self.state
         if state.pause_until is not None:
@@ -194,13 +222,19 @@ class Budget:
 
         block = state.block
         if block is not None and now < block.next_attempt:
-            if has_password and not block.renewal_tried and self.can_login():
+            # A login does not help against the limit of a day
+            if has_password and not block.renewal_tried and self.used_today <= DAY_LIMIT and self.can_login():
                 return self._decision(Action.RENEW, "block")
             return self._decision(Action.WAIT, "block", block.next_attempt)
 
         hour = int(now // HOUR)
         if state.per_hour.get(hour, 0) >= HANDSHAKES_PER_HOUR:
             return self._decision(Action.WAIT, "handshakes_per_hour", (hour + 1) * HOUR + 1)
+        if quiet_until is not None and not busy and not command:
+            return self._decision(Action.WAIT, "quiet", quiet_until)
+        today = self._hours_of_today()
+        if hour not in today and len(today) >= (DAY_LIMIT if command else DAY_HOURS):
+            return self._decision(Action.WAIT, "day", self._after_midnight())
         can_renew = has_password and self.can_login() and block is None
         if hour not in state.session.hours and self.used >= HOURS_LIMIT:
             if can_renew:
@@ -233,6 +267,7 @@ class Budget:
             session.highest = max(session.highest, self.used)
         if hour not in session.all_hours:
             session.all_hours.append(hour)
+        self._use_today(hour)
         session.handshakes += 1
         self.state.per_hour = {key: count for key, count in self.state.per_hour.items() if key >= hour - 1}
         self.state.per_hour[hour] = self.state.per_hour.get(hour, 0) + 1
@@ -240,6 +275,15 @@ class Budget:
         self.touch()
         self._changed()
         return new
+
+    def _use_today(self, hour: int) -> None:
+        """Count an hour of the current day."""
+        today = self._hours_of_today()
+        self.state.day_hours = today if hour in today else [*today, hour]
+
+    def _after_midnight(self) -> float:
+        """Return a time shortly after the next midnight (UTC), when the count of the day starts again."""
+        return (self._wall() // DAY + 1) * DAY + 60 + secrets.randbelow(180)
 
     def touch(self) -> None:
         """Note that there is a connection now."""
@@ -274,9 +318,11 @@ class Budget:
         else:
             block.attempts += 1
             wait = BLOCK_WAIT if block.attempts > 2 or not block.renewal_tried else BLOCK_FIRST_WAIT
-        # The count of Mercedes-Benz may start again at midnight
-        midnight = (now // DAY + 1) * DAY + 60 + secrets.randbelow(180)
-        block.next_attempt = min(now + wait, midnight)
+        midnight = self._after_midnight()
+        # An attempt in the first minute of a day could be too early
+        crosses = (now + wait) // DAY > now // DAY
+        # Attempts before midnight are useless if the limit of the day is the reason
+        block.next_attempt = midnight if crosses or self.used_today > DAY_LIMIT else now + wait
         if retry_after:
             block.next_attempt = max(block.next_attempt, now + retry_after)
         self._changed()
@@ -326,6 +372,7 @@ class Budget:
         hour = int(self._wall() // HOUR)
         self.state.session.hours.append(hour)
         self.state.session.all_hours.append(hour)
+        self._use_today(hour)
         self.touch()
 
     # Pause
@@ -383,3 +430,9 @@ def next_pause_start(now: float, hour: int, zone: tzinfo) -> float:
         day = local.date() + timedelta(days=1)
         start = datetime(day.year, day.month, day.day, hour, tzinfo=zone)
     return start.timestamp()
+
+
+def quiet_end(now: float, hour: int, hours: int, zone: tzinfo) -> float | None:
+    """Return the end of the daily quiet time that starts at the full hour, None if it is not running."""
+    start = next_pause_start(now - hours * HOUR, hour, zone)
+    return start + hours * HOUR if start <= now else None
