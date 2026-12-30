@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 import json
 from zoneinfo import ZoneInfo
 
@@ -683,6 +684,25 @@ async def test_drive_in_the_quiet_time() -> None:
     await asyncio.sleep(0.5 * HOUR)
     assert account.supervisor.state is State.PAUSED
     await account.supervisor.async_stop()
+
+
+@simulate
+async def test_restart_without_values_in_the_quiet_time() -> None:
+    """A start without the values of the vehicles opens the connection once, afterwards it rests."""
+    service = Service()
+    # The quiet time started an hour before
+    hour = datetime.fromtimestamp(START, ZoneInfo("Europe/Zurich")).hour
+    for is_complete in (True, False):
+        account = Account(service, pause_hour=(hour - 1) % 24)
+        account.budget.state.last_handshake = START - 2 * HOUR
+        account.is_complete = is_complete
+        account.supervisor.start()
+        await asyncio.sleep(120)
+        assert account.supervisor.is_connected is not is_complete
+        await asyncio.sleep(HOUR)
+        # Also if the message with all values did not come
+        assert account.supervisor.state is State.PAUSED
+        await account.supervisor.async_stop()
 
 
 @simulate

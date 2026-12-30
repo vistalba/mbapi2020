@@ -101,6 +101,7 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
     def async_apply(self, raw: Mapping[str, Any], *, full: bool, source: Source) -> None:
         """Take over the values of a message."""
         if self.vehicle.apply(raw, full=full, source=source, now=dt_util.now()):
+            self.account.storage.async_values_changed()
             self.async_vehicle_changed()
 
     @callback

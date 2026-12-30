@@ -202,6 +202,9 @@ Two messages under **Settings > System > Repairs** wait for a decision:
 - No accounts with two-factor authentication
 - No commands during a block, because they need the connection. In the daily pause a command opens the connection while
   hours of the day are left. Without a stored password it does not
+- After a restart the integration shows the values of the last 24 hours until new ones arrive. Without stored values, such
+  as after the first setup, some are **Unknown** until the first connection. In the daily pause it is made nevertheless,
+  but not during a block
 - The limits of about 18 hours per session and 20 hours per day are observations, not documented rules. The records of
   the integration will show them
 - For the captcha of the sign-in in China, the page in `docs/captcha` has to be published with GitHub Pages

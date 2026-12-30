@@ -2,7 +2,8 @@
 
 The session has to survive a crash, so it is stored at once. The records are written in two files. The
 recent ones are written every minute if something has changed, the older ones once a day. This keeps the
-load on the disk low.
+load on the disk low. The values of the vehicles are written every few minutes and at the end, because a
+block or a pause can keep the integration from requesting them again after a restart.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
 RECORDS_DELAY = 60.0
+VALUES_DELAY = 300.0
 SOON = 1.0
 HISTORY_PERIOD = 24 * 3600
 
@@ -41,9 +43,11 @@ class EntryStorage:
         self._state = _store(hass, entry_id, "state")
         self._recent = _store(hass, entry_id, "records")
         self._history = _store(hass, entry_id, "history")
+        self._values = _store(hass, entry_id, "values")
         self._history_until = 0.0
         self._history_saved = 0.0
         self._state_data: Callable[[], dict[str, Any]] | None = None
+        self._values_data: Callable[[], dict[str, Any] | None] | None = None
         self._records: Records | None = None
         self._lock = asyncio.Lock()
         self._timers: dict[str, asyncio.TimerHandle] = {}
@@ -69,12 +73,19 @@ class EntryStorage:
             return None
         return joined
 
+    async def async_load_values(self) -> dict[str, Any] | None:
+        """Return the last values of the vehicles, None if there are none or if they are damaged."""
+        return await self._values.async_load()
+
     # Storing
 
     @callback
-    def async_start(self, state: Callable[[], dict[str, Any]], records: Records) -> None:
+    def async_start(
+        self, state: Callable[[], dict[str, Any]], records: Records, values: Callable[[], dict[str, Any] | None]
+    ) -> None:
         """Set what is stored from now on."""
         self._state_data = state
+        self._values_data = values
         self._records = records
 
     @callback
@@ -86,6 +97,11 @@ class EntryStorage:
     def async_records_changed(self, now: bool) -> None:
         """Store the records soon or within a minute."""
         self._schedule("records", SOON if now else RECORDS_DELAY)
+
+    @callback
+    def async_values_changed(self) -> None:
+        """Store the values of the vehicles within a few minutes."""
+        self._schedule("values", VALUES_DELAY)
 
     @callback
     def _schedule(self, name: str, delay: float) -> None:
@@ -103,8 +119,12 @@ class EntryStorage:
     def _due(self, name: str) -> None:
         """Store a file."""
         self._timers.pop(name, None)
-        save = self.async_save_state if name == "state" else self.async_save_records
-        self._hass.async_create_task(save(), f"{DOMAIN} store {name}")
+        save = {
+            "state": self.async_save_state,
+            "records": self.async_save_records,
+            "values": self.async_save_values,
+        }
+        self._hass.async_create_task(save[name](), f"{DOMAIN} store {name}")
 
     async def async_save_state(self) -> None:
         """Store the session now."""
@@ -130,17 +150,27 @@ class EntryStorage:
             _, new = self._records.split(self._history_until)
             await self._recent.async_save(new)
 
+    async def async_save_values(self) -> None:
+        """Store the values of the vehicles now. Without any the stored ones stay."""
+        if (timer := self._timers.pop("values", None)) is not None:
+            timer.cancel()
+        if self._values_data is not None and (values := self._values_data()) is not None:
+            await self._values.async_save(values)
+
     async def async_stop(self) -> None:
         """Store everything and end the timers.
 
         A request that is still running can change the session until the end, so it is stored last.
         """
         self._stopping = True
+        await self.async_save_values()
         await self.async_save_records()
         await self.async_save_state()
         self._state_data = None
+        self._values_data = None
         self._records = None
 
     async def async_remove(self) -> None:
         """Delete all files."""
-        await asyncio.gather(self._state.async_remove(), self._recent.async_remove(), self._history.async_remove())
+        stores = (self._state, self._recent, self._history, self._values)
+        await asyncio.gather(*(store.async_remove() for store in stores))

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from enum import IntEnum, StrEnum
 from typing import Any
 
@@ -40,6 +42,24 @@ class Attribute:
     def is_valid(self) -> bool:
         """Return whether the value can be used."""
         return self.status is Status.VALID
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the value for the storage, times are marked."""
+        is_time = isinstance(self.value, datetime)
+        return {
+            "value": self.value.isoformat() if is_time else self.value,
+            "is_time": is_time,
+            "status": int(self.status),
+            "timestamp": self.timestamp,
+            "display": self.display,
+            "unit": self.unit,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Attribute:
+        """Return a stored value."""
+        value = datetime.fromisoformat(data["value"]) if data["is_time"] else data["value"]
+        return cls(value, Status(data["status"]), int(data["timestamp"]), data["display"], data["unit"])
 
 
 class Source(StrEnum):

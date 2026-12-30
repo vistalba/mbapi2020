@@ -79,6 +79,8 @@ GEOFENCING_EMPTY_INTERVAL = 3600
 # A vehicle can stop sending without reporting that it was switched off
 DRIVING_SILENCE = 15 * 60
 SLOW_INTERVAL = 24 * 3600
+# Older stored values are not shown after a start
+VALUES_AGE = 24 * 3600
 
 type MercedesConfigEntry = ConfigEntry[Account]
 
@@ -125,6 +127,8 @@ class Account:
         self._timers: dict[str, CALLBACK_TYPE] = {}
         self._last_data = time.monotonic()
         self._was_available = True
+        # Time of the last live data, also of an earlier run
+        self._values_time = 0.0
         self._next_vehicles = 0.0
         self._next_geofencing: dict[str, float] = {}
         self._empty_geofencing: dict[str, int] = {}
@@ -185,6 +189,7 @@ class Account:
         try:
             await self._async_ensure_session()
             await self._async_load_vehicles(initial=True)
+            await self._async_restore_values()
         except AuthError as err:
             await self.storage.async_stop()
             raise ConfigEntryAuthFailed(translation_domain=DOMAIN, translation_key="sign_in_required") from err
@@ -194,6 +199,7 @@ class Account:
                 translation_domain=DOMAIN,
                 translation_key="rate_limited" if isinstance(err, RateLimitedError) else "cannot_connect",
             ) from err
+        # Newer values replace the stored ones
         try:
             await self._async_pull()
         except ApiError as err:
@@ -274,6 +280,7 @@ class Account:
                 message=self._async_message,
                 pull=self._async_pull,
                 vehicles=self._vehicles_state,
+                is_complete=lambda: all(vehicle.vehicle.is_complete for vehicle in self.vehicles.values()),
                 busy=lambda: any(vehicle.is_busy for vehicle in self.vehicles.values()),
                 state=self._async_connection_changed,
                 sign_in_required=self._async_sign_in_required,
@@ -285,7 +292,7 @@ class Account:
             pause_hour=int(entry.options.get(CONF_PAUSE_HOUR, DEFAULT_PAUSE_HOUR)),
             quiet_hours=int(entry.options.get(CONF_PAUSE_LENGTH, DEFAULT_PAUSE_LENGTH)),
         )
-        storage.async_start(self._state, self.records)
+        storage.async_start(self._state, self.records, self._values)
         self.records.note_start()
         await storage.async_save_state()
 
@@ -299,6 +306,35 @@ class Account:
             "charging": self.charging.as_dict(),
             "recording": self.recorder.as_dict(),
         }
+
+    def _values(self) -> dict[str, Any] | None:
+        """Return the values of the vehicles for the next start, None if there are none yet."""
+        vehicles = {
+            vin: coordinator.vehicle.values_as_dict()
+            for vin, coordinator in self.vehicles.items()
+            if coordinator.vehicle.is_complete
+        }
+        return {"time": self._values_time, "vehicles": vehicles} if vehicles else None
+
+    async def _async_restore_values(self) -> None:
+        """Take over the last values of the vehicles. Only the connection delivers all of them again."""
+        data = await self.storage.async_load_values()
+        if data is None:
+            return
+        try:
+            stored, vehicles = float(data["time"]), dict(data["vehicles"])
+        except (KeyError, TypeError, ValueError):
+            return
+        if not 0 <= time.time() - stored < VALUES_AGE:
+            return
+        self._values_time = stored
+        for vin, coordinator in self.vehicles.items():
+            if (values := vehicles.get(vin)) is None:
+                continue
+            try:
+                coordinator.vehicle.restore_values(values)
+            except (AttributeError, KeyError, TypeError, ValueError):
+                LOGGER.debug("The stored values of a vehicle could not be read")
 
     async def _async_ensure_session(self) -> None:
         """Make sure that there is a valid token. Start a new session if the old one is lost."""
@@ -364,6 +400,7 @@ class Account:
         """Take over a message of the connection."""
         inbound, message = parse(data)
         self._last_data = time.monotonic()
+        self._values_time = time.time()
         self.recorder.record(message)
         for update in inbound.vehicles:
             if (vehicle := self.find(update.vin)) is not None:

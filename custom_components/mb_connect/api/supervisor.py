@@ -82,6 +82,8 @@ class Callbacks:
     pull: Callable[[], Awaitable[None]]
     # What the vehicles do: driving, charging or parked
     vehicles: Callable[[], str]
+    # Whether all values of the vehicles are known
+    is_complete: Callable[[], bool]
     # Whether a command waits for its result
     busy: Callable[[], bool]
     # The state has changed
@@ -140,6 +142,7 @@ class Supervisor:
         self._wake = asyncio.Event()
         self._connected = asyncio.Event()
         self._wanted = False
+        self._was_connected = False
         self._sign_in_lost = False
         self._lost_reason: ApiError = AuthError("The session is not valid", step="unknown")
         self._failures = 0
@@ -327,6 +330,9 @@ class Supervisor:
         if not self.has_password or self.budget.state.last_handshake is None:
             # The first connection after the setup is always made
             return None
+        if not self._was_connected and not self._callbacks.is_complete():
+            # Pull mode delivers only a part of the values, the others would be missing until the morning
+            return None
         return quiet_end(self._wall(), self.pause_hour, self.quiet_hours, self.zone)
 
     def _time_until(self, decision: Decision, until: float) -> float:
@@ -465,6 +471,7 @@ class Supervisor:
         budget.connected()
         self._refusals = 0
         self._connection = connection
+        self._was_connected = True
         self._connected.set()
         self._set_state(State.CONNECTED)
         self._trigger = "closed"

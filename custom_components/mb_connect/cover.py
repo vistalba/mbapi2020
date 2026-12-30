@@ -89,7 +89,7 @@ def _is_supported(coordinator: VehicleCoordinator, description: MercedesCoverDes
     # The feature belongs to the whole vehicle, a coupe has it for the front windows only. The first answer in
     # pull mode can be empty, so this waits for the status or for a message with everything.
     vehicle = coordinator.vehicle
-    is_known = vehicle.get(description.attribute) is not None or vehicle.full_updates > 0
+    is_known = vehicle.get(description.attribute) is not None or vehicle.is_complete
     return is_known and _has_window(coordinator, description.windows[0])
 
 

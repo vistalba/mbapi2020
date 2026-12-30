@@ -23,6 +23,7 @@ from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME, STATE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.util import dt as dt_util
 
 from .conftest import AddEntry, wait_for
 from .server import VIN, MercedesServer, full_message
@@ -171,6 +172,59 @@ async def test_setup_after_refused_connection(hass: HomeAssistant, server: Merce
     await wait_for(lambda: account.records.blocks)
     assert entry.state is ConfigEntryState.LOADED
     assert account.records.blocks[0]["service"] == "websocket"
+
+
+async def test_values_survive_a_restart(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """The last values are there during a block, also those that single requests do not deliver."""
+    entry = await add_entry()
+    account = entry.runtime_data
+    now = dt_util.now()
+    vehicle = account.vehicles[VIN].vehicle
+    vehicle.attributes["endofchargetime"] = Attribute(now)
+    before = dict(vehicle.attributes)
+    states = {state.entity_id: state.state for state in hass.states.async_all() if "zh_1" in state.entity_id}
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    server.handshake_status = 429
+    server.answers["vehicleattributes"] = (503, {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    account = entry.runtime_data
+    await wait_for(lambda: account.records.blocks)
+    vehicle = account.vehicles[VIN].vehicle
+    assert vehicle.attributes == before
+    assert vehicle.is_complete
+    assert not vehicle.full_updates
+    assert (
+        hass.states.get("switch.zh_1_pre_entry_climate_control").state
+        == states["switch.zh_1_pre_entry_climate_control"]
+        != "unknown"
+    )
+    lost = {name for name, state in states.items() if state != "unknown" and hass.states.get(name).state == "unknown"}
+    assert not lost
+
+
+@pytest.mark.parametrize("damage", ["old", "no time", "vehicle", "missing"])
+async def test_stored_values_not_usable(
+    hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry, damage: str
+) -> None:
+    """Old or damaged values are left out, and the integration starts."""
+    entry = await add_entry()
+    storage = entry.runtime_data.storage
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    data = await storage.async_load_values()
+    if damage == "old":
+        data["time"] -= 25 * 3600
+    elif damage == "no time":
+        del data["time"]
+    elif damage == "vehicle":
+        data["vehicles"][VIN] = {"attributes": {"doorlockstatusvehicle": 1}}
+    else:
+        data["vehicles"] = {}
+    await storage._values.async_save(data)
+    server.handshake_status = 429
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await wait_for(lambda: entry.runtime_data.records.blocks)
+    assert not entry.runtime_data.vehicles[VIN].vehicle.is_complete
 
 
 async def test_new_vehicle(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:

@@ -61,6 +61,8 @@ class Vehicle:
     last_source: Source | None = None
     full_updates: int = 0
     partial_updates: int = 0
+    # Whether all values are known, from a full message or from the storage
+    is_complete: bool = False
     # New data that the integration does not know
     unknown: dict[str, Finding] = field(default_factory=dict)
     # Attributes of the last full message, some rules need them
@@ -121,6 +123,7 @@ class Vehicle:
         self.last_source = source
         if full:
             self.full_updates += 1
+            self.is_complete = True
             self.last_full = dict(raw)
         else:
             self.partial_updates += 1
@@ -134,6 +137,19 @@ class Vehicle:
         changed = {key: value for key, value in fresh.items() if self.attributes.get(key) != value}
         self.attributes.update(changed)
         return bool(changed)
+
+    def values_as_dict(self) -> dict[str, Any]:
+        """Return the values for the storage."""
+        return {
+            "attributes": {key: attribute.as_dict() for key, attribute in self.attributes.items()},
+            "last_full": {key: value for key, value in (self.last_full or {}).items() if key in USED_OF_LAST_FULL},
+        }
+
+    def restore_values(self, data: Mapping[str, Any]) -> None:
+        """Take over stored values. Raises an error if they are damaged, and changes nothing then."""
+        attributes = {str(key): Attribute.from_dict(value) for key, value in data["attributes"].items()}
+        last_full = dict(data["last_full"])
+        self.attributes, self.last_full, self.is_complete = attributes, last_full, True
 
     def get(self, key: str) -> Attribute | None:
         """Return an attribute, None if the vehicle never sent it."""
@@ -269,6 +285,9 @@ def _dicts(value: Any) -> list[Mapping[str, Any]]:
     """Return the readable items of a list."""
     return [item for item in value if isinstance(item, Mapping)] if isinstance(value, list) else []
 
+
+# Attributes of the last full message that the rules use
+USED_OF_LAST_FULL = frozenset({"chargePrograms", "endofchargetime", "endofChargeTimeWeekday"})
 
 # A full message without these says nothing about them. They come from a rule that keeps the last value.
 KEPT_WITHOUT_VALUE = frozenset(

@@ -251,6 +251,7 @@ class Account:
         )
         self.auth = SimulatedAuth(service, self.records, self.budget)
         self.vehicles = "parked"
+        self.is_complete = True
         self.commands_wait = False
         self.states: list[tuple[float, str]] = []
         self.messages: list[float] = []
@@ -268,6 +269,7 @@ class Account:
                 message=self._message,
                 pull=self.pull,
                 vehicles=lambda: self.vehicles,
+                is_complete=lambda: self.is_complete,
                 busy=lambda: self.commands_wait,
                 state=lambda: self.states.append((service.true_time, str(self.supervisor.state))),
                 sign_in_required=self.sign_in.append,
