@@ -57,6 +57,7 @@ from .const import (
     REFERENCE_DOMAIN,
 )
 from .coordinator import AccountCoordinator, VehicleCoordinator
+from .drives import Drives
 from .recording import Recorder
 from .refresh import StatusRefresh
 from .repairs import async_delete_unassigned_issue, async_update_issues
@@ -109,6 +110,7 @@ class Account:
         self.unassigned: dict[str, Unassigned] = {}
         self.recorder = Recorder(hass, entry.entry_id)
         self.refresh = StatusRefresh()
+        self.drives = Drives(self)
         self.unknown_data = AccountUnknownData(self)
         # Set in async_setup, after the storage is read
         self.records: Records
@@ -177,7 +179,7 @@ class Account:
         for vin in [vin for vin in (*self.vehicles, *self.unassigned) if vin.upper() in self.excluded]:
             self._remove_vehicle(vin)
         self._next_vehicles = 0.0
-        self._run(self._async_minute(), "check")
+        self.async_run(self._async_minute(), "check")
         async_update_unknown_data(self.hass)
         for vehicle in self.vehicles.values():
             self.async_vehicle_extended(vehicle)
@@ -364,7 +366,7 @@ class Account:
         self.supervisor.start()
         self.entry.async_on_unload(async_track_time_interval(self.hass, self._async_tick, CHECK_INTERVAL))
         self.entry.async_on_unload(self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._async_shutdown))
-        self._run(self._async_minute(), "check")
+        self.async_run(self._async_minute(), "check")
 
     async def _async_shutdown(self, _event: Event) -> None:
         """Close the connection when Home Assistant stops."""
@@ -407,6 +409,7 @@ class Account:
         for update in inbound.vehicles:
             if (vehicle := self.find(update.vin)) is not None:
                 vehicle.async_apply(update.attributes, full=update.full, source=Source.PUSH)
+                self.drives.note_message(vehicle.vehicle, full=update.full)
             elif self._is_new(update.vin):
                 LOGGER.debug("Values of an unknown vehicle received")
                 self._later("vehicles", VEHICLES_DELAY, self._async_load_vehicles)
@@ -442,6 +445,7 @@ class Account:
                 continue
             update = read_status(message, vehicle.vin)
             vehicle.async_apply(update.attributes, full=False, source=Source.PULL)
+            self.drives.note_answer(vehicle.vin, update.attributes)
             self.unknown_data.async_check_status(vehicle.vehicle, message)
             received = True
         if not received and refused is not None:
@@ -454,6 +458,9 @@ class Account:
         vehicles = [coordinator.vehicle for coordinator in self.vehicles.values()]
         fresh = time.time() - DRIVING_SILENCE
         if any(vehicle.is_driving and vehicle.has_sent_since(fresh) for vehicle in vehicles):
+            return "driving"
+        if not self.supervisor.is_connected and self.drives.is_moving:
+            # The single requests do not contain the ignition
             return "driving"
         return "charging" if any(vehicle.is_charging for vehicle in vehicles) else "parked"
 
@@ -679,7 +686,7 @@ class Account:
 
     async def _async_tick(self, _now: datetime) -> None:
         """Run the checks of each minute."""
-        self._run(self._async_minute(), "check")
+        self.async_run(self._async_minute(), "check")
 
     async def _async_minute(self) -> None:
         """Check what is due. If the last check is still running, it is repeated, because it may have missed something."""
@@ -777,12 +784,12 @@ class Account:
         def _start(_now: datetime) -> None:
             """Start it."""
             self._timers.pop(name, None)
-            self._run(action(), name)
+            self.async_run(action(), name)
 
         self._timers[name] = async_call_later(self.hass, delay, _start)
 
     @callback
-    def _run(self, action: Coroutine[Any, Any, None], name: str) -> None:
+    def async_run(self, action: Coroutine[Any, Any, None], name: str) -> None:
         """Run something in the background until the entry is unloaded."""
         self.entry.async_create_background_task(self.hass, self._guarded(action), f"{DOMAIN} {name}")
 

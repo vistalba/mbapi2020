@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+from datetime import UTC, datetime
 import time
 from typing import Any
 import uuid
@@ -140,6 +141,8 @@ class MercedesServer:
         # State a request for the vehicle status ends with, None for no answer, and the values that follow
         self.refresh_result: int | None = 2
         self.refresh_values: dict[str, Any] = {}
+        # Values in the answer to a single request
+        self.pull_values: dict[str, Any] = {}
         self.lifetime = 7200
         self.requests: Counter[str] = Counter()
         self.headers: dict[str, dict[str, str]] = {}
@@ -246,6 +249,9 @@ class MercedesServer:
         if path.endswith("/vehicleattributes"):
             status = events.VehicleStatusUpdate()
             status.fin_or_vin = path.split("/")[3]
+            metadata = {"timestamp": datetime.now(UTC).isoformat()}
+            values = {key: {"metadata": metadata, "value": value} for key, value in self.pull_values.items()}
+            ParseDict(values, status)
             return web.Response(body=status.SerializeToString())
         return web.json_response({}, status=404)
 

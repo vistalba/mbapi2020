@@ -29,12 +29,15 @@ HOURLY_RETENTION = 90 * DAY
 MAX_CONNECTIONS = 5000
 MAX_EVENTS = 5000
 MAX_BLOCKS = 50
+MAX_DRIVES = 100
 SNAPSHOT_PERIOD = 2 * DAY
 MAX_BLOCK_ATTEMPTS = 100
 
 type Record = dict[str, Any]
 
-LISTS = ("connections", "authentication", "sessions", "decisions", "blocks", "refusals")
+LISTS = ("connections", "authentication", "sessions", "decisions", "blocks", "refusals", "drives")
+# Records that are still completed after their start
+UNFINISHED = ("blocks", "drives")
 
 
 class Records:
@@ -58,6 +61,8 @@ class Records:
         self.blocks: list[Record] = list(data.get("blocks", []))
         # HTTP 429 of the login and the request service
         self.refusals: list[Record] = list(data.get("refusals", []))
+        # Drives: noticed without a connection, or measured
+        self.drives: list[Record] = list(data.get("drives", []))
         self.hourly: dict[int, dict[str, float]] = {
             int(hour): dict(values) for hour, values in data.get("hourly", {}).items()
         }
@@ -74,9 +79,8 @@ class Records:
         new: dict[str, Any] = {"info": self.info}
         for name in LISTS:
             records: list[Record] = getattr(self, name)
-            # A block is still completed after its start
-            old[name] = [record for record in records if record["time"] < before and name != "blocks"]
-            new[name] = [record for record in records if record["time"] >= before or name == "blocks"]
+            old[name] = [record for record in records if record["time"] < before and name not in UNFINISHED]
+            new[name] = [record for record in records if record["time"] >= before or name in UNFINISHED]
         hour = int(before // HOUR)
         old["hourly"] = {key: values for key, values in self.hourly.items() if key < hour}
         new["hourly"] = {key: values for key, values in self.hourly.items() if key >= hour}
@@ -110,6 +114,7 @@ class Records:
             ("sessions", MAX_EVENTS),
             ("decisions", MAX_EVENTS),
             ("refusals", MAX_EVENTS),
+            ("drives", MAX_DRIVES),
         ):
             records: list[Record] = getattr(self, name)
             records[:] = [record for record in records if record["time"] >= now - RETENTION][-maximum:]
@@ -198,6 +203,15 @@ class Records:
                 last["repeated"] = last.get("repeated", 0) + 1
                 return
         self.decisions.append(record)
+        self._changed()
+
+    def note_drive(self, record: Record) -> None:
+        """Record a drive. The record is completed later."""
+        self.drives.append(record)
+        self._changed()
+
+    def drive_changed(self) -> None:
+        """Store a completed record of a drive."""
         self._changed()
 
     def note_reset(self, reason: str, used: int) -> None:

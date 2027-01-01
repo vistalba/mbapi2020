@@ -17,7 +17,8 @@ and can run next to it.
 - Mercedes-Benz blocks a session with HTTP 429 after connections in about 18 different hours. The integration counts
   these hours, also across restarts, and starts a new session before the limit.
 - It also blocks an account in the 21st hour with connections of a day (UTC). So the connection rests for 6 hours each
-  night. Start and length can be changed. Commands and drives still open it.
+  night. Start and length can be changed. Commands still open it, and so does a drive, as soon as the position in the
+  single requests has changed by 200 meters. That can take 10 minutes or more.
 - During a pause or a block the values are requested every few minutes instead.
 - Commands report whether the vehicle has carried them out.
 - The diagnostics contain everything needed to analyze sign-in and connection problems.
@@ -228,6 +229,9 @@ Two messages under **Settings > System > Repairs** wait for a decision:
 For a report, download the diagnostics from the page of the integration and attach them to an
 [issue](https://github.com/vistalba/mbapi2020/issues). They contain no credentials, VIN or position. Add what else uses
 the same account, such as the app or a second Home Assistant: the integration cannot see that.
+
+During the first 10 drives the integration also requests the values every 2 minutes, to find out how fast they show a
+drive. The diagnostics contain the result under `drives`: names of values and times, but no positions.
 
 The diagnostics also list the Mercedes me services of a vehicle with their status. An inactive or expired one can be the
 reason why a value or a command is missing.
