@@ -12,5 +12,5 @@
   "loggers": ["custom_components.mb_connect"],
   "quality_scale": "custom",
   "requirements": ["protobuf>=5.29.5"],
-  "version": "0.6.0"
+  "version": "0.6.1"
 }
