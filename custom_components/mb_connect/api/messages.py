@@ -74,6 +74,8 @@ class Inbound:
     commands: list[CommandUpdate] = field(default_factory=list)
     # Status of the Mercedes me services by the VIN and the number of the service
     services: dict[str, dict[int, str]] = field(default_factory=dict)
+    # Progress of a request for the current status
+    refresh: str | None = None
     changed_capabilities: str | None = None
     vehicles_changed: bool = False
 
@@ -106,11 +108,22 @@ def read(message: Any) -> Inbound:
         inbound.services = {vin: _read_services(update) for vin, update in content.updates.items()}
     elif kind == "service_status_update":
         inbound.services = {content.vin: _read_services(content)}
+    elif kind == "refresh_vehicle_status_update":
+        states = content.DESCRIPTOR.fields_by_name["state"].enum_type.values_by_number
+        name = states[content.state].name if content.state in states else str(content.state)
+        inbound.refresh = name.removeprefix("REFRESH_VEHICLE_STATUS_UPDATE_STATE_").lower()
     elif kind == "command_capabilities_update":
         inbound.changed_capabilities = content.fin_or_vin
     elif kind == "user_vehicle_auth_changed_update":
         inbound.vehicles_changed = True
     return inbound
+
+
+def refresh_request(vin: str) -> bytes:
+    """Return the request for the current status of a vehicle."""
+    request = client.ClientMessage()
+    request.refresh_vehicle_status.fin_or_vin = vin
+    return bytes(request.SerializeToString())
 
 
 def read_status(status: Any, vin: str = "") -> VehicleUpdate:

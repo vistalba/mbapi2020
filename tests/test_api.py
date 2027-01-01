@@ -412,6 +412,19 @@ def _apply_old(vehicle: Vehicle, *, full: bool = False, **values: Any) -> None:
     vehicle.apply(update.attributes, full=update.full, source=Source.PUSH, now=NOW)
 
 
+def test_end_of_charge_needs_a_battery() -> None:
+    """A full message without the end of charge says something only for a vehicle that can be charged."""
+    for values, expected in (
+        ({"tanklevelpercent": {"int_value": 54}, "soc": {"nil_value": True, "status": 4}}, False),
+        ({"tanklevelpercent": {"int_value": 54}}, False),
+        ({"soc": {"int_value": 54}}, True),
+        ({"chargingstatus": {"int_value": 3}}, True),
+    ):
+        vehicle = Vehicle(VIN)
+        _apply_old(vehicle, full=True, **values)
+        assert (vehicle.get("endofchargetime") is not None) is expected
+
+
 def test_end_of_charge_of_older_vehicles() -> None:
     """Older vehicles send a clock time with a weekday."""
     vehicle = Vehicle(VIN)

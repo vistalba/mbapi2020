@@ -12,7 +12,7 @@ from google.protobuf.json_format import MessageToDict
 import probatio
 import pytest
 
-from custom_components.mb_connect import coordinator
+from custom_components.mb_connect import coordinator, refresh as refresh_module
 from custom_components.mb_connect.api import commands
 from custom_components.mb_connect.api.attribute import Attribute
 from custom_components.mb_connect.api.errors import CommandError
@@ -326,7 +326,12 @@ async def test_all_actions(hass: HomeAssistant, server: MercedesServer, add_entr
         assert response == {"state": "finished", "error_code": None}, name
         assert len(server.commands) == before + 1
     names = set(hass.services.async_services_for_domain(DOMAIN))
-    assert names - set(ACTIONS) == {"week_profile_configure", "send_route", "download_images"}
+    assert names - set(ACTIONS) == {
+        "download_images",
+        "refresh_vehicle_status",
+        "send_route",
+        "week_profile_configure",
+    }
 
 
 async def test_other_actions(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
@@ -494,6 +499,105 @@ async def test_windows(hass: HomeAssistant, server: MercedesServer, add_entry: A
     assert server.commands[-1]["windows_move"] == {"pin": "1234", "front_left": 0}
     await hass.services.async_call("cover", "set_cover_position", {"entity_id": front, "position": 30}, blocking=True)
     assert server.commands[-1]["windows_move"]["front_left"] == 30
+
+
+BLINDS = {
+    "sunroof_blind_front": ("sunroofStatusFrontBlind", "sunroof_blinds_move", "sunroof_blind_front"),
+    "sunroof_blind_rear": ("sunroofStatusRearBlind", "sunroof_blinds_move", "sunroof_blind_rear"),
+    "window_blind_rear": ("windowStatusRearBlind", "window_blinds_move", "rear_blind"),
+    "window_blind_rear_left": ("windowStatusRearLeftBlind", "window_blinds_move", "rear_left_blind"),
+    "window_blind_rear_right": ("windowStatusRearRightBlind", "window_blinds_move", "rear_right_blind"),
+}
+
+
+async def test_blinds(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """Each blind is moved alone and without a PIN."""
+    server.command_names += ["SUNROOF_BLIND_MOVE", "WINDOWS_BLIND_MOVE"]
+    server.vehicles[VIN] |= {attribute: {"int_value": 2} for attribute, _, _ in BLINDS.values()}
+    await add_entry()
+    for key, (attribute, command, parameter) in BLINDS.items():
+        blind = {"entity_id": f"cover.zh_1_{key}"}
+        state = hass.states.get(blind["entity_id"])
+        assert (state.state, state.attributes["current_position"]) == ("closed", 0)
+        await hass.services.async_call("cover", "open_cover", blind, blocking=True)
+        assert server.commands[-1][command] == {parameter: 100}
+        assert hass.states.get(blind["entity_id"]).state == "opening"
+        await server.send(**{attribute: 1})
+        await wait_for(lambda entity=blind["entity_id"]: hass.states.get(entity).state == "open")
+        await hass.services.async_call("cover", "close_cover", blind, blocking=True)
+        assert server.commands[-1][command] == {parameter: 0}
+        assert hass.states.get(blind["entity_id"]).state == "closing"
+        await hass.services.async_call("cover", "set_cover_position", {**blind, "position": 30}, blocking=True)
+        assert server.commands[-1][command] == {parameter: 30}
+
+
+async def test_reported_state_of_a_blind(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """A moving blind has no position. Blinds the vehicle does not have or cannot move get no cover."""
+    server.command_names.append("SUNROOF_BLIND_MOVE")
+    server.vehicles[VIN] |= {
+        "sunroofStatusFrontBlind": {"int_value": 0},
+        "sunroofStatusRearBlind": {"nil_value": True, "status": 4},
+        "windowStatusRearBlind": {"int_value": 2},
+    }
+    await add_entry()
+    names = {state.entity_id for state in hass.states.async_all("cover") if "blind" in state.entity_id}
+    assert names == {"cover.zh_1_sunroof_blind_front"}
+    (name,) = names
+    assert hass.states.get(name).attributes["current_position"] == 50
+    for value, expected in ((3, "opening"), (4, "closing"), (2, "closed"), (99, "unknown")):
+        await server.send(sunroofStatusFrontBlind=value)
+        await wait_for(lambda state=expected: hass.states.get(name).state == state)
+        assert hass.states.get(name).attributes.get("current_position") == (0 if value == 2 else None)
+
+
+async def test_refresh(hass: HomeAssistant, server: MercedesServer, add_entry: AddEntry) -> None:
+    """The refresh returns the times of the values, one is possible per minute."""
+    server.vehicles[VIN]["soc"]["timestamp"] = "1000"
+    entry = await add_entry()
+    refresh = entry.runtime_data.refresh
+    device = {"device_id": _device(hass, entry.entry_id)}
+
+    async def _refresh() -> Any:
+        """Request the status."""
+        return await hass.services.async_call(
+            DOMAIN, "refresh_vehicle_status", device, blocking=True, return_response=True
+        )
+
+    async def _refused(key: str) -> None:
+        """Check that the request fails."""
+        with pytest.raises(HomeAssistantError) as err:
+            await _refresh()
+        assert err.value.translation_key == key
+
+    server.refresh_values = {"soc": {"int_value": 64, "timestamp": "2000"}}
+    with patch.object(refresh_module, "VALUES_DELAY", 0.1), patch.object(refresh_module, "ANSWER_TIMEOUT", 0.2):
+        answer = await _refresh()
+        assert answer["state"] == "success"
+        assert answer["before"]["state_of_charge"] == "1970-01-01T00:16:40+00:00"
+        assert answer["after"]["state_of_charge"] == "1970-01-01T00:33:20+00:00"
+        assert {"refresh_vehicle_status": {"fin_or_vin": VIN}} in server.received
+        assert {"acknowledge_refresh_vehicle_status_updates": {"sequence_number": "7"}} in server.received
+
+        await _refused("refresh_limit")
+        refresh._last = None
+        server.refresh_result = 3
+        await _refused("refresh_failed")
+        refresh._last = None
+        server.refresh_result = None
+        first = hass.async_create_task(_refresh())
+        await wait_for(lambda: refresh._answer is not None)
+        await _refused("refresh_running")
+        with pytest.raises(HomeAssistantError) as err:
+            await first
+        assert err.value.translation_key == "refresh_no_answer"
+
+        # A request that was not sent does not count
+        refresh._last = None
+        with patch.object(entry.runtime_data.supervisor, "async_send", side_effect=CommandError("x", "no_connection")):
+            await _refused("no_connection")
+        assert refresh._last is None
+        entry.runtime_data.vehicles[VIN].vehicle.connectivity = ""
+        await _refused("refresh_not_supported")
 
 
 async def test_windows_the_vehicle_does_not_have(

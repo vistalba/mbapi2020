@@ -147,16 +147,21 @@ def next_picture(earlier: Sequence[datetime]) -> datetime | None:
 # Windows, signal
 
 
-def _windows_move(context: Context) -> None:
-    """Set the position of single windows."""
-    target = context.request.windows_move
-    positions = {key: context.parameters[key] for key in WINDOW_POSITIONS if key in context.parameters}
-    if not positions:
-        raise _nothing_to_do()
-    for key, position in positions.items():
-        # A position of 0 has to be sent as well, as an empty value
-        getattr(target, key).SetInParent()
-        getattr(target, key).value = int(position)
+def _move(field: str, names: tuple[str, ...]) -> Builder:
+    """Return a function that moves the windows or blinds with a position, the others are left out."""
+
+    def _build(context: Context) -> None:
+        """Set the positions."""
+        positions = {key: context.parameters[key] for key in names if key in context.parameters}
+        if not positions:
+            raise _nothing_to_do()
+        target = getattr(context.request, field)
+        for key, position in positions.items():
+            # A position of 0 has to be sent as well, as an empty value
+            getattr(target, key).SetInParent()
+            getattr(target, key).value = int(position)
+
+    return _build
 
 
 def _signal(context: Context) -> None:
@@ -542,6 +547,8 @@ def _nothing_to_do() -> CommandError:
     return CommandError("The command contains no change", "nothing_to_do")
 
 
+SUNROOF_BLINDS = ("sunroof_blind_front", "sunroof_blind_rear")
+WINDOW_BLINDS = ("rear_blind", "rear_left_blind", "rear_right_blind")
 WINDOW_POSITIONS = ("front_left", "front_right", "rear_left", "rear_right")
 
 COMMANDS: dict[str, Spec] = {
@@ -572,14 +579,18 @@ COMMANDS: dict[str, Spec] = {
     "preheat_stop": Spec(("ZEV_PRECONDITIONING_STOP",), build=_climate_off),
     "preheat_stop_departure_time": Spec(("ZEV_PRECONDITION_CONFIGURE",), build=_preconditioning),
     "sigpos_start": Spec(("SIGPOS_START",), build=_signal),
+    "sunroof_blinds_move": Spec(("SUNROOF_BLIND_MOVE",), build=_move("sunroof_blinds_move", SUNROOF_BLINDS)),
     "sunroof_close": Spec(("SUNROOF_CLOSE",), "sunroof_close"),
     "sunroof_open": Spec(("SUNROOF_OPEN",), "sunroof_open", pin=True),
     "sunroof_tilt": Spec(("SUNROOF_LIFT",), "sunroof_lift", pin=True),
     "temperature_configure": Spec(("TEMPERATURE_CONFIGURE",), build=_temperatures),
     "theft_alarm_stop": Spec(("THEFTALARM_STOP",), "theftalarm_stop"),
     "week_profile_configure": Spec(("WEEK_PROFILE_CONFIGURE_V2",), build=_week_profile),
+    "window_blinds_move": Spec(("WINDOWS_BLIND_MOVE",), build=_move("window_blinds_move", WINDOW_BLINDS)),
     "windows_close": Spec(("WINDOWS_CLOSE",), "windows_close"),
-    "windows_move": Spec(("variableOpenableWindow",), "windows_move", pin=True, build=_windows_move),
+    "windows_move": Spec(
+        ("variableOpenableWindow",), "windows_move", pin=True, build=_move("windows_move", WINDOW_POSITIONS)
+    ),
     "windows_open": Spec(("WINDOWS_OPEN",), "windows_open", pin=True),
     "windows_ventilate": Spec(("WINDOWS_VENTILATE",), "windows_ventilate", pin=True),
 }

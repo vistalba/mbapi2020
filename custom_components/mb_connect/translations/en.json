@@ -903,6 +903,21 @@
       }
     },
     "cover": {
+      "sunroof_blind_front": {
+        "name": "Sunroof blind front"
+      },
+      "sunroof_blind_rear": {
+        "name": "Sunroof blind rear"
+      },
+      "window_blind_rear": {
+        "name": "Window blind rear"
+      },
+      "window_blind_rear_left": {
+        "name": "Window blind rear left"
+      },
+      "window_blind_rear_right": {
+        "name": "Window blind rear right"
+      },
       "window_front_left": {
         "name": "Window front left"
       },
@@ -1003,6 +1018,21 @@
     },
     "rate_limited": {
       "message": "Mercedes-Benz refuses requests because there were too many (HTTP 429)."
+    },
+    "refresh_failed": {
+      "message": "Mercedes-Benz could not refresh the vehicle status."
+    },
+    "refresh_limit": {
+      "message": "The next request for the vehicle status is possible in {seconds} seconds."
+    },
+    "refresh_no_answer": {
+      "message": "Mercedes-Benz did not answer the request for the vehicle status."
+    },
+    "refresh_not_supported": {
+      "message": "The status can only be requested from vehicles with a built-in connection."
+    },
+    "refresh_running": {
+      "message": "A request for the vehicle status is already running."
     },
     "request_failed": {
       "message": "Mercedes-Benz refused the request or cannot be reached (HTTP status {status})."
@@ -1420,6 +1450,16 @@
     "preheat_stop_departure_time": {
       "name": "Stop pre-entry climate control for a departure",
       "description": "Switches the pre-entry climate control for departures off.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The vehicle the action is for."
+        }
+      }
+    },
+    "refresh_vehicle_status": {
+      "name": "Refresh vehicle status",
+      "description": "Requests the current status from Mercedes-Benz, for troubleshooting.",
       "fields": {
         "device_id": {
           "name": "Vehicle",

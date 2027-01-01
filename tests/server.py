@@ -115,6 +115,7 @@ class MercedesServer:
         self.base = ""
         self.password = PASSWORD
         self.code = "123456"
+        self.connectivity = "BUILTIN"
         self.vehicles: dict[str, dict[str, dict[str, Any]]] = {VIN: {k: dict(v) for k, v in ATTRIBUTES.items()}}
         self.command_names = list(COMMANDS)
         self.sessions: list[dict[str, Any]] = []
@@ -136,6 +137,9 @@ class MercedesServer:
         self.command_result: str | None = "FINISHED"
         self.command_error = "CMD_FAILED"
         self.confirm = True
+        # State a request for the vehicle status ends with, None for no answer, and the values that follow
+        self.refresh_result: int | None = 2
+        self.refresh_values: dict[str, Any] = {}
         self.lifetime = 7200
         self.requests: Counter[str] = Counter()
         self.headers: dict[str, dict[str, str]] = {}
@@ -252,6 +256,7 @@ class MercedesServer:
             "fin": vin,
             "licensePlate": f"ZH {int(vin[-6:])}",
             "isOwner": True,
+            "vehicleConnectivity": self.connectivity,
             "salesRelatedInformation": {
                 "baumuster": {"baumusterDescription": "GLC EQ"},
                 "paint": {"code": "001", "description": "test blue"},
@@ -295,6 +300,11 @@ class MercedesServer:
         message = client.ClientMessage.FromString(data)
         content = MessageToDict(message, preserving_proto_field_name=True)
         self.received.append(content)
+        if "refresh_vehicle_status" in content and self.refresh_result is not None:
+            for state in (1, self.refresh_result):
+                update = {"refresh_vehicle_status_update": {"sequence_number": 7, "state": state}}
+                await socket.send_bytes(ParseDict(update, events.PushMessage()).SerializeToString())
+            await self.send(**self.refresh_values)
         command = content.get("commandRequest")
         if command is None or self.command_result is None:
             return

@@ -93,7 +93,7 @@ command. Rarely needed ones are disabled at first.
 | Lock | Lock and unlock the vehicle |
 | Switch | Pre-entry climate control, auxiliary heating |
 | Button | Pre-entry climate control, lights, horn, pictures of the monitoring, stop the theft alarm |
-| Cover | Single windows |
+| Cover | Single windows, blinds of the sunroof and the rear windows |
 | Number | Target state of charge |
 | Device tracker | Position |
 
@@ -131,6 +131,7 @@ Most commands need a vehicle as a device. An action fails with a message if the 
 | `mb_connect.preheat_stop` | Stops the pre-entry climate control. |
 | `mb_connect.preheat_stop_departure_time` | Switches the pre-entry climate control for departures off. |
 | `mb_connect.send_route` | Sends a destination to the navigation system. |
+| `mb_connect.refresh_vehicle_status` | Requests the current status from Mercedes-Benz, for troubleshooting. |
 | `mb_connect.sigpos_start` | Flashes the lights or sounds the horn. |
 | `mb_connect.sunroof_close` | Closes the sunroof. |
 | `mb_connect.sunroof_open` | Opens the sunroof. |
@@ -208,6 +209,10 @@ Two messages under **Settings > System > Repairs** wait for a decision:
 - The limits of about 18 hours per session and 20 hours per day are observations, not documented rules. The records of
   the integration will show them
 - For the captcha of the sign-in in China, the page in `docs/captcha` has to be published with GitHub Pages
+- The vehicle reports for a blind only whether it is open, closed or in between, which is shown as 50 %. It switches off
+  the interior protection of the theft alarm while a blind is moving
+- `refresh_vehicle_status` is possible once per minute. Do not call it regularly, it is not known whether it wakes up the
+  vehicle. The response contains the times of some values before and after
 - Not included: climate entity, cover for the sunroof, stopping a charge, vehicle keys, installing updates
 
 ## Problems

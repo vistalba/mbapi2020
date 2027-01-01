@@ -58,6 +58,7 @@ from .const import (
 )
 from .coordinator import AccountCoordinator, VehicleCoordinator
 from .recording import Recorder
+from .refresh import StatusRefresh
 from .repairs import async_delete_unassigned_issue, async_update_issues
 from .sign_in import create_login_session, merge_attempts, take_attempts
 from .storage import EntryStorage
@@ -107,6 +108,7 @@ class Account:
         self.vehicles: dict[str, VehicleCoordinator] = {}
         self.unassigned: dict[str, Unassigned] = {}
         self.recorder = Recorder(hass, entry.entry_id)
+        self.refresh = StatusRefresh()
         self.unknown_data = AccountUnknownData(self)
         # Set in async_setup, after the storage is read
         self.records: Records
@@ -414,6 +416,8 @@ class Account:
         for vin, services in inbound.services.items():
             if (vehicle := self.find(vin)) is not None:
                 vehicle.vehicle.update_services(services)
+        if inbound.refresh is not None:
+            self.refresh.note_state(inbound.refresh)
         if inbound.changed_capabilities is not None:
             vehicle = self.find(inbound.changed_capabilities)
             changed = [vehicle] if vehicle is not None else list(self.vehicles.values())
@@ -554,6 +558,7 @@ class Account:
         vehicle.plate = str(details.get("licensePlate") or "").strip()
         vehicle.model = str((sales.get("baumuster") or {}).get("baumusterDescription") or "").strip()
         vehicle.set_equipment(sales)
+        vehicle.connectivity = str(details.get("vehicleConnectivity") or "")
         vehicle.is_owner = bool(details.get("isOwner"))
         vehicle.fin = str(details.get("fin") or "")
 

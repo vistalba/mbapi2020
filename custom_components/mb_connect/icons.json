@@ -461,6 +461,9 @@
     "preheat_stop_departure_time": {
       "service": "mdi:car-seat-heater"
     },
+    "refresh_vehicle_status": {
+      "service": "mdi:refresh"
+    },
     "send_route": {
       "service": "mdi:routes"
     },

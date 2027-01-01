@@ -1,4 +1,4 @@
-"""Windows of a vehicle."""
+"""Windows and blinds of a vehicle."""
 
 from __future__ import annotations
 
@@ -29,6 +29,10 @@ OPEN = "WINDOWS_OPEN"
 CLOSE = "WINDOWS_CLOSE"
 # Positions for the numbers of the vehicle. A window that is moving has none
 POSITIONS = {0: 50, 1: 100, 2: 0, 3: 10, 4: 50}
+# The blinds have no more exact position. One that is moving has none
+BLIND_POSITIONS = {0: 50, 1: 100, 2: 0}
+BLIND_OPENING = 3
+BLIND_CLOSING = 4
 # All windows: whether they are closed, or a number
 OVERALL_POSITIONS = {0: 50, 1: 0, 2: 100, 3: 10}
 
@@ -71,6 +75,40 @@ COVERS = (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class MercedesBlindDescription(CoverEntityDescription):
+    """Blind with its attribute and its command."""
+
+    attribute: str
+    feature: str
+    command: str
+    parameter: str
+
+
+def _blind(key: str, attribute: str, feature: str, command: str, parameter: str) -> MercedesBlindDescription:
+    """Return the description of a blind."""
+    return MercedesBlindDescription(
+        key=key,
+        translation_key=key,
+        device_class=CoverDeviceClass.SHADE,
+        attribute=attribute,
+        feature=feature,
+        command=command,
+        parameter=parameter,
+    )
+
+
+SUNROOF_MOVE = ("SUNROOF_BLIND_MOVE", "sunroof_blinds_move")
+WINDOW_MOVE = ("WINDOWS_BLIND_MOVE", "window_blinds_move")
+BLINDS = (
+    _blind("sunroof_blind_front", "sunroofStatusFrontBlind", *SUNROOF_MOVE, "sunroof_blind_front"),
+    _blind("sunroof_blind_rear", "sunroofStatusRearBlind", *SUNROOF_MOVE, "sunroof_blind_rear"),
+    _blind("window_blind_rear", "windowStatusRearBlind", *WINDOW_MOVE, "rear_blind"),
+    _blind("window_blind_rear_left", "windowStatusRearLeftBlind", *WINDOW_MOVE, "rear_left_blind"),
+    _blind("window_blind_rear_right", "windowStatusRearRightBlind", *WINDOW_MOVE, "rear_right_blind"),
+)
+
+
 def _has_window(coordinator: VehicleCoordinator, window: str) -> bool:
     """Return False if the vehicle reports that it does not have the window, or that it cannot be moved.
 
@@ -93,15 +131,51 @@ def _is_supported(coordinator: VehicleCoordinator, description: MercedesCoverDes
     return is_known and _has_window(coordinator, description.windows[0])
 
 
+def _has_blind(coordinator: VehicleCoordinator, description: MercedesBlindDescription) -> bool:
+    """Return whether the vehicle reports the blind and can move it. The feature does not tell which ones it has."""
+    status = coordinator.vehicle.get(description.attribute)
+    return (
+        status is not None and status.status is not Status.NOT_AVAILABLE and coordinator.supports(description.feature)
+    )
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: MercedesConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    """Add the windows."""
+    """Add the windows and blinds."""
     async_add_vehicle_entities(entry, "cover", async_add_entities, COVERS, _is_supported, MercedesCover)
+    async_add_vehicle_entities(entry, "cover", async_add_entities, BLINDS, _has_blind, MercedesBlind)
 
 
-class MercedesCover(ControlEntity[int], CoverEntity):
-    """Window or all windows of a vehicle. A command shows as moving until the vehicle confirms it."""
+class MovingCover(ControlEntity[int], CoverEntity):
+    """Window or blind. A command shows as moving until the vehicle confirms it."""
+
+    @property
+    def is_closed(self) -> bool | None:
+        """Return whether it is closed."""
+        position = self.current_cover_position
+        return None if position is None else position == 0
+
+    @property
+    def _distance(self) -> int:
+        """Return how far a command still has to move it."""
+        position = self.current_cover_position
+        wanted = self._assumed.resolve(position)
+        return wanted - position if wanted is not None and position is not None else 0
+
+    @property
+    def is_opening(self) -> bool:
+        """Return whether it opens."""
+        return self._distance > 0
+
+    @property
+    def is_closing(self) -> bool:
+        """Return whether it closes."""
+        return self._distance < 0
+
+
+class MercedesCover(MovingCover):
+    """Window or all windows of a vehicle."""
 
     entity_description: MercedesCoverDescription
 
@@ -130,29 +204,6 @@ class MercedesCover(ControlEntity[int], CoverEntity):
         number = to_int(value)
         return (OVERALL_POSITIONS if is_overall else POSITIONS).get(number) if number is not None else None
 
-    @property
-    def is_closed(self) -> bool | None:
-        """Return whether it is closed."""
-        position = self.current_cover_position
-        return None if position is None else position == 0
-
-    @property
-    def _distance(self) -> int:
-        """Return how far a command still has to move it."""
-        position = self.current_cover_position
-        wanted = self._assumed.resolve(position)
-        return wanted - position if wanted is not None and position is not None else 0
-
-    @property
-    def is_opening(self) -> bool:
-        """Return whether it opens."""
-        return self._distance > 0
-
-    @property
-    def is_closing(self) -> bool:
-        """Return whether it closes."""
-        return self._distance < 0
-
     async def async_open_cover(self, **kwargs: Any) -> None:
         """Open it."""
         if self.entity_description.is_overall and self.coordinator.supports(OPEN):
@@ -175,3 +226,48 @@ class MercedesCover(ControlEntity[int], CoverEntity):
         """Move the windows the vehicle has."""
         windows = [window for window in self.entity_description.windows if _has_window(self.coordinator, window)]
         await self._async_command("windows_move", position, dict.fromkeys(windows, position))
+
+
+class MercedesBlind(MovingCover):
+    """Blind of the sunroof or of a window. Moving it needs no PIN."""
+
+    entity_description: MercedesBlindDescription
+    _attr_supported_features = CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE | CoverEntityFeature.SET_POSITION
+
+    @property
+    def _reported(self) -> int | None:
+        """Return the number the vehicle reports."""
+        return to_int(self.coordinator.vehicle.value(self.entity_description.attribute))
+
+    @property
+    def current_cover_position(self) -> int | None:
+        """Return the position, unknown while it is moving."""
+        reported = self._reported
+        return BLIND_POSITIONS.get(reported) if reported is not None else None
+
+    @property
+    def is_opening(self) -> bool:
+        """Return whether it opens, as reported or after a command."""
+        return self._reported == BLIND_OPENING or super().is_opening
+
+    @property
+    def is_closing(self) -> bool:
+        """Return whether it closes, as reported or after a command."""
+        return self._reported == BLIND_CLOSING or super().is_closing
+
+    async def async_open_cover(self, **kwargs: Any) -> None:
+        """Open it."""
+        await self._async_move(100)
+
+    async def async_close_cover(self, **kwargs: Any) -> None:
+        """Close it."""
+        await self._async_move(0)
+
+    async def async_set_cover_position(self, **kwargs: Any) -> None:
+        """Move it to a position."""
+        await self._async_move(kwargs[ATTR_POSITION])
+
+    async def _async_move(self, position: int) -> None:
+        """Move only this blind."""
+        description = self.entity_description
+        await self._async_command(description.command, position, {description.parameter: position})

@@ -48,6 +48,8 @@ class Vehicle:
     plate: str = ""
     model: str = ""
     is_owner: bool = False
+    # How the vehicle is connected, BUILTIN for its own modem
+    connectivity: str = ""
     fin: str = ""
     equipment: dict[str, str] = field(default_factory=dict)
     info: dict[str, Any] = field(default_factory=dict)

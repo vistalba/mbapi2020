@@ -184,10 +184,7 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
         # It is registered first, because the answer can be faster than the end of the sending
         self._pending[command.request_id] = pending
         try:
-            try:
-                await self.account.supervisor.async_send(command.as_bytes())
-            except CommandError as err:
-                raise self._as_home_assistant_error(err) from err
+            await self.async_send_message(command.as_bytes())
             LOGGER.debug("Command %s sent", name)
             if command.on_sent is not None:
                 command.on_sent()
@@ -214,6 +211,13 @@ class VehicleCoordinator(DataUpdateCoordinator[Vehicle]):
                 },
             )
         return CommandResult(update.state, update.error_code)
+
+    async def async_send_message(self, data: bytes) -> None:
+        """Send a message over the connection, which is opened if that is possible."""
+        try:
+            await self.account.supervisor.async_send(data)
+        except CommandError as err:
+            raise self._as_home_assistant_error(err) from err
 
     @callback
     def async_command_update(self, update: CommandUpdate) -> None:

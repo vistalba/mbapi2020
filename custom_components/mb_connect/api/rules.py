@@ -285,7 +285,14 @@ def _end_of_charge(context: Context) -> Values:
 
     # A prediction without a time says that there is none. That it is missing says so only in a full
     # message. Older vehicles send an empty prediction next to the clock time, which then counts.
-    if (prediction or context.full) and not predicted and not clock and not context.last_full.get("endofchargetime"):
+    # A vehicle with a combustion engine only never sends either of them.
+    if (
+        (prediction or context.full)
+        and not predicted
+        and not clock
+        and not context.last_full.get("endofchargetime")
+        and ("endofchargetime" in context.before or _can_be_charged(context))
+    ):
         return {"endofchargetime": Attribute(None, Status.VALID, _timestamp(prediction))}
     if not clock:
         return {}
@@ -299,6 +306,12 @@ def _end_of_charge(context: Context) -> Values:
     if weekday is None:
         weekday = context.weekday_of(hour, minute)
     return {"endofchargetime": _like(clock, context.next_time(weekday, hour, minute))}
+
+
+def _can_be_charged(context: Context) -> bool:
+    """Return whether the vehicle reports something that only one with a battery to charge has."""
+    known = [context.fresh.get(key) or context.before.get(key) for key in ("soc", "chargingstatus")]
+    return any(attribute is not None and attribute.status is not Status.NOT_AVAILABLE for attribute in known)
 
 
 def _end_of_charge_weekday(context: Context) -> int | None:

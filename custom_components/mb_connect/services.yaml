@@ -469,6 +469,16 @@ send_route:
       selector:
         text:
 
+refresh_vehicle_status:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: mb_connect
+              manufacturer: Mercedes-Benz
+
 sigpos_start:
   fields:
     device_id:

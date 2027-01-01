@@ -134,6 +134,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     }
     actions["send_route"] = (_async_send_route, SEND_ROUTE)
     actions["download_images"] = (_async_download_images, {})
+    actions["refresh_vehicle_status"] = (_async_refresh_status, {})
     for name, (action, fields) in actions.items():
         hass.services.async_register(
             DOMAIN,
@@ -203,6 +204,13 @@ async def _async_download_images(call: ServiceCall) -> ServiceResponse:
             translation_domain=DOMAIN, translation_key="file_not_written", translation_placeholders={"path": str(path)}
         ) from err
     return {"path": str(path)} if call.return_response else None
+
+
+async def _async_refresh_status(call: ServiceCall) -> ServiceResponse:
+    """Request the current status of the vehicle."""
+    vehicle = _get_vehicle(call)
+    result = await vehicle.account.refresh.async_request(vehicle)
+    return result if call.return_response else None
 
 
 def _request_failed(err: ApiError) -> HomeAssistantError:

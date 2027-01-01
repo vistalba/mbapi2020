@@ -903,6 +903,21 @@
       }
     },
     "cover": {
+      "sunroof_blind_front": {
+        "name": "Schiebedachrollo vorne"
+      },
+      "sunroof_blind_rear": {
+        "name": "Schiebedachrollo hinten"
+      },
+      "window_blind_rear": {
+        "name": "Fensterrollo Heckscheibe"
+      },
+      "window_blind_rear_left": {
+        "name": "Fensterrollo hinten links"
+      },
+      "window_blind_rear_right": {
+        "name": "Fensterrollo hinten rechts"
+      },
       "window_front_left": {
         "name": "Fenster vorne links"
       },
@@ -1003,6 +1018,21 @@
     },
     "rate_limited": {
       "message": "Mercedes-Benz lehnt Anfragen ab, weil es zu viele waren (HTTP 429)."
+    },
+    "refresh_failed": {
+      "message": "Mercedes-Benz konnte den Fahrzeugstatus nicht aktualisieren."
+    },
+    "refresh_limit": {
+      "message": "Die nächste Abfrage des Fahrzeugstatus ist in {seconds} Sekunden möglich."
+    },
+    "refresh_no_answer": {
+      "message": "Mercedes-Benz hat auf die Abfrage des Fahrzeugstatus nicht geantwortet."
+    },
+    "refresh_not_supported": {
+      "message": "Der Status lässt sich nur bei Fahrzeugen mit eingebauter Verbindung abfragen."
+    },
+    "refresh_running": {
+      "message": "Eine Abfrage des Fahrzeugstatus läuft bereits."
     },
     "request_failed": {
       "message": "Mercedes-Benz hat die Anfrage abgelehnt oder ist nicht erreichbar (HTTP-Status {status})."
@@ -1420,6 +1450,16 @@
     "preheat_stop_departure_time": {
       "name": "Vorklimatisierung für Abfahrten stoppen",
       "description": "Schaltet die Vorklimatisierung für Abfahrten aus.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug, für das die Aktion gilt."
+        }
+      }
+    },
+    "refresh_vehicle_status": {
+      "name": "Fahrzeugstatus aktualisieren",
+      "description": "Fragt den aktuellen Status bei Mercedes-Benz ab, für die Fehlersuche.",
       "fields": {
         "device_id": {
           "name": "Fahrzeug",
